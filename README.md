@@ -23,6 +23,7 @@ Cloud không tự thêm marketplace khai báo trong repo, nên dùng một hoặ
 
 1. **Mọi repo:** dán nội dung `setup-cloud.sh` vào ô *Setup script* của cloud environment.
    Network access cần cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
+   Cloud lưu lại máy đã setup: muốn cài lại ngay (tải lỗi, kit mới) thì sửa script một chút và lưu.
 2. **Một repo:** `python3 devsetup/install.py /đường/dẫn/project --cloud`, rồi commit thư mục `.claude/`.
 
 Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn và `/dev-flow`.
@@ -36,7 +37,7 @@ Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/cust
 
 - Cổng chặn chỉ xem lệnh Claude chạy qua Bash. **Không chặn** tool MCP của GitHub, script chứa lệnh push,
   git alias, hay lệnh bạn tự gõ. Lệnh push phức tạp bị từ chối; chạy dạng `git -C <đường dẫn> push ...`.
-- Chạy test cổng chặn: `python3 tests/test_review_gate.py`.
+- Chạy test cổng chặn: `python3 tests/test_review_gate.py` (cài đặt: `tests/test_install.py`).
 - Ledger của ponytail mặc định bật (ghi CSV tại máy). Tắt bằng `/plugin configure ponytail@dev-kit`.
 - Gỡ khỏi project: bỏ các mục `dev-kit` trong `.claude/settings.json`.
 
