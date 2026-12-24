@@ -17,6 +17,17 @@ cài plugin khi được hỏi. Nếu không được hỏi:
 
 (lặp lại lệnh install cho các plugin còn lại trong `enabledPlugins`).
 
+## Tự chạy trên cloud session (claude.ai/code)
+
+Cloud không tự thêm marketplace khai báo trong repo, nên dùng một hoặc cả hai cách:
+
+1. **Mọi repo:** dán nội dung `setup-cloud.sh` vào ô *Setup script* của cloud environment.
+   Network access cần cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
+2. **Một repo:** `python3 devsetup/install.py /đường/dẫn/project --cloud`, rồi commit thư mục `.claude/`.
+
+Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn và `/dev-flow`.
+Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/customize/plugins.
+
 ## Yêu cầu
 
 `git`, `python3`, `node` (hook của ponytail và caveman). Semgrep nếu dùng `static-analysis:semgrep`.
@@ -26,7 +37,6 @@ cài plugin khi được hỏi. Nếu không được hỏi:
 - Cổng chặn chỉ xem lệnh Claude chạy qua Bash. **Không chặn** tool MCP của GitHub, script chứa lệnh push,
   git alias, hay lệnh bạn tự gõ. Lệnh push phức tạp bị từ chối; chạy dạng `git -C <đường dẫn> push ...`.
 - Chạy test cổng chặn: `python3 tests/test_review_gate.py`.
-- **Cloud session chưa được hỗ trợ:** môi trường cloud của Anthropic không tự thêm marketplace khai báo trong project.
 - Ledger của ponytail mặc định bật (ghi CSV tại máy). Tắt bằng `/plugin configure ponytail@dev-kit`.
 - Gỡ khỏi project: bỏ các mục `dev-kit` trong `.claude/settings.json`.
 
