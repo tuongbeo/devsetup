@@ -1,7 +1,7 @@
 # devsetup
 
 Bộ cài Claude Code dùng chung cho các project: superpowers, ponytail, caveman, Trail of Bits,
-code-review, pr-review-toolkit, context7, playwright, claude-mem, quy tắc review theo độ lớn diff và cổng chặn push.
+code-review, pr-review-toolkit, playwright, claude-mem, quy tắc review theo độ lớn diff và cổng chặn push.
 Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
 
 ## Thêm vào một project
@@ -42,7 +42,6 @@ Muốn cài đủ plugin thay vì bản rút gọn: chạy `install.py` không k
 - Cổng chặn chỉ xem lệnh Claude chạy qua Bash. **Không chặn** tool MCP của GitHub, script chứa lệnh push,
   git alias, hay lệnh bạn tự gõ. Lệnh push phức tạp bị từ chối; chạy dạng `git -C <đường dẫn> push ...`.
 - Chạy test cổng chặn: `python3 tests/test_review_gate.py` (cài đặt: `tests/test_install.py`).
-- `context7` cần environment cho phép host `mcp.context7.com`.
 - `claude-mem` lưu dữ liệu trong container, nên mất khi container cloud bị thu hồi. Ở session mới, hook khởi động của nó có thể báo lỗi ENOENT một lần.
 - `playwright` chạy `npx @playwright/mcp@latest`, phần này không được ghim theo `sha`.
 - Ledger của ponytail mặc định bật (ghi CSV tại máy). Tắt bằng `/plugin configure ponytail@dev-kit`.
