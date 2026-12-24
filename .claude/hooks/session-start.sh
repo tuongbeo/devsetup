@@ -17,7 +17,7 @@ for m in s.get("extraKnownMarketplaces", {}).values():
 for p, on in s.get("enabledPlugins", {}).items():
     if on:
         print("P", p)
-')" || { emit "dev-kit: không đọc được .claude/settings.json"; exit 0; }
+')" || { emit "devsetup: không đọc được .claude/settings.json"; exit 0; }
 
 failed=()
 while read -r kind value; do
@@ -28,8 +28,8 @@ while read -r kind value; do
 done <<<"$list"
 
 if ((${#failed[@]})); then
-  emit "dev-kit: cài lỗi ${failed[*]}"
+  emit "devsetup: cài lỗi ${failed[*]}. Lỗi ở kit@devsetup thì cổng chặn push đang tắt."
 else
-  emit "dev-kit: đã cài đủ plugin"
+  emit "devsetup: đã cài đủ plugin"
 fi
 exit 0

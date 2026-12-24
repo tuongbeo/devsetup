@@ -1,6 +1,6 @@
 {
   "extraKnownMarketplaces": {
-    "dev-kit": {
+    "devsetup": {
       "source": {
         "source": "github",
         "repo": "tuongbeo/devsetup"
@@ -8,33 +8,33 @@
     }
   },
   "enabledPlugins": {
-    "kit@dev-kit": true,
-    "superpowers@dev-kit": true,
+    "kit@devsetup": true,
+    "superpowers@devsetup": true,
     "superpowers@claude-plugins-official": false,
     "superpowers@superpowers-marketplace": false,
-    "ponytail@dev-kit": true,
+    "ponytail@devsetup": true,
     "ponytail@ponytail": false,
-    "caveman@dev-kit": true,
+    "caveman@devsetup": true,
     "caveman@caveman": false,
-    "differential-review@dev-kit": true,
+    "differential-review@devsetup": true,
     "differential-review@trailofbits": false,
-    "static-analysis@dev-kit": true,
+    "static-analysis@devsetup": true,
     "static-analysis@trailofbits": false,
-    "sharp-edges@dev-kit": true,
+    "sharp-edges@devsetup": true,
     "sharp-edges@trailofbits": false,
-    "insecure-defaults@dev-kit": true,
+    "insecure-defaults@devsetup": true,
     "insecure-defaults@trailofbits": false,
-    "supply-chain-risk-auditor@dev-kit": true,
+    "supply-chain-risk-auditor@devsetup": true,
     "supply-chain-risk-auditor@trailofbits": false,
-    "variant-analysis@dev-kit": true,
+    "variant-analysis@devsetup": true,
     "variant-analysis@trailofbits": false,
-    "code-review@dev-kit": true,
+    "code-review@devsetup": true,
     "code-review@claude-plugins-official": false,
-    "pr-review-toolkit@dev-kit": true,
+    "pr-review-toolkit@devsetup": true,
     "pr-review-toolkit@claude-plugins-official": false,
-    "playwright@dev-kit": true,
+    "playwright@devsetup": true,
     "playwright@claude-plugins-official": false,
-    "claude-mem@dev-kit": true,
+    "claude-mem@devsetup": true,
     "claude-mem@thedotmack": false
   },
   "env": {

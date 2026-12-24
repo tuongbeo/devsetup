@@ -25,6 +25,10 @@ git("branch", "other")
 git("switch", "-q", "other")
 git("commit", "-q", "--allow-empty", "-m", "unreviewed")
 git("switch", "-q", "main")
+other_repo = tempfile.mkdtemp()  # repo thứ hai, không bao giờ được đánh dấu
+subprocess.run(["git", "init", "-q", other_repo], check=True)
+subprocess.run(["git", "-C", other_repo, "-c", "user.name=t", "-c", "user.email=t@t",
+                "commit", "-q", "--allow-empty", "-m", "x"], check=True)
 
 # bị chặn khi chưa review
 UNREVIEWED = [
@@ -41,14 +45,37 @@ UNREVIEWED = [
 # không liên quan tới push: luôn cho qua
 HARMLESS = [
     'echo "git push"', "git commit -m 'push button'", "git log --grep=push", "git push --dry-run",
-    "cat > R.md <<'EOF'\ngit push\nEOF", "# git push\nls", "git push origin --delete old", "gh pr view 1",
+    "cat > R.md <<'EOF'\ngit push\nEOF", "# git push\nls", "gh pr view 1",
 ]
 # sau khi review main
 REVIEWED_OK = ["git push", "git push origin main", "git push 2>&1 | tail", "gh pr create --head main",
-               "git status && git push", f"cd {repo} && git push -u origin HEAD"]
+               "git status && git push", f"cd {repo} && git push -u origin HEAD",
+               "git push -q -o ci.skip origin main", 'echo "a || (b)" && git push',
+               "# push\ncd . && git push", "cd . &&\ngit push", "cd .;\ngit push", "git push -uq origin main",
+               "git push -oci.skip origin main", "git push 2>/dev/null", "gh pr create --body 'fix `foo` $(x)'",
+               "gh pr create --body \"$(cat <<'EOF'\nit's `a` $(b)\nEOF\n)\""]
 REVIEWED_DENY = ["git push origin other", "git push --all", "gh pr create --head other",
                  "git update-ref HEAD other && git push", "git commit --allow-empty -m x && git push",
-                 "git push origin main other"]
+                 "git push origin main other",
+                 # xoá, ghi đè, hoặc làm HEAD/thư mục khác với thứ hook đã kiểm tra
+                 "git branch -f main other && git push", "git remote set-url origin x && git push",
+                 'echo "$(git commit --allow-empty -m x)" && git push', "echo `git commit` && git push",
+                 f"true || cd {repo} && git push", f"(cd {repo}); git push", f"false && cd {repo}; git push",
+                 f"cd {repo} & git push", "git push --repo origin other", "git push --follow-tags",
+                 "git -c push.default=matching push", "git push --force origin main", "git push -uf origin main",
+                 "git push --force-with-lease", "git push origin +main", "git push origin :main",
+                 "git push origin --delete old", "git push -d origin old", "git push --prune origin main",
+                 f"git -C {other_repo} push", f"cd {other_repo} && git push", "git --git-dir /x/.git push",
+                 "git push -o -n -f origin other", "git push -n --no-dry-run --force origin other",
+                 "git -c PUSH.followTags=true push", "git -c remote.origin.mirror=true push",
+                 "git --config-env=push.default=X push", "gh pr create -Hother -f", "gh pr create -dHother",
+                 "gh pr create --head=other", "gh pr -R o/r create --head other",
+                 "bash <<'EOF'\ngit push -f origin main\nEOF", f"GIT_DIR={other_repo}/.git git push",
+                 "git log -1 --output=.git/claude-reviewed && git push",
+                 "git log -1 > .git/claude-reviewed && git push origin other",
+                 "cat <<EOF\n$(git commit -m x)\nEOF\ngit push", "echo a && cd . && git push",
+                 "git push {--force,origin} main", "git push $F",
+                 'gh pr create --body "$(git commit -m x)"']
 
 fails = []
 
@@ -65,6 +92,13 @@ os.chdir(repo)
 gate.mark()
 expect(REVIEWED_OK, False)
 expect(REVIEWED_DENY, True)
+pathlib.Path(repo, "f").write_text("a")
+git("add", "f")
+try:
+    gate.mark()
+    fails.append(("mark khi còn thay đổi chưa commit", "expected refuse"))
+except SystemExit:
+    pass
 for f in fails:
     print("FAIL", repr(f[0]), f[1])
 total = len(UNREVIEWED + HARMLESS + REVIEWED_OK + REVIEWED_DENY)

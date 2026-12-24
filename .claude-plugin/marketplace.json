@@ -1,7 +1,7 @@
 {
-  "name": "dev-kit",
+  "name": "devsetup",
   "owner": {
-    "name": "dev-kit"
+    "name": "devsetup"
   },
   "plugins": [
     {
