@@ -1,0 +1,109 @@
+{
+  "name": "dev-kit",
+  "owner": {
+    "name": "dev-kit"
+  },
+  "plugins": [
+    {
+      "name": "kit",
+      "source": "./plugins/kit",
+      "description": "Quy tắc review, cổng chặn push, /kit:dev-flow"
+    },
+    {
+      "name": "superpowers",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/DietrichGebert/ponytail.git",
+        "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+      }
+    },
+    {
+      "name": "caveman",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/JuliusBrussee/caveman.git",
+        "sha": "95227c7c981aa64e97c2398cb3d704e2612fe4b7"
+      }
+    },
+    {
+      "name": "differential-review",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/differential-review",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
+    },
+    {
+      "name": "static-analysis",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/static-analysis",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
+    },
+    {
+      "name": "sharp-edges",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/sharp-edges",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
+    },
+    {
+      "name": "insecure-defaults",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/insecure-defaults",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
+    },
+    {
+      "name": "supply-chain-risk-auditor",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/supply-chain-risk-auditor",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
+    },
+    {
+      "name": "variant-analysis",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trailofbits/skills.git",
+        "path": "plugins/variant-analysis",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      }
+    },
+    {
+      "name": "code-review",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/code-review",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
+      }
+    },
+    {
+      "name": "pr-review-toolkit",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/pr-review-toolkit",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
+      }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Chặn `git push` / `gh pr create` của Claude khi commit được đẩy chưa được đánh dấu đã review.
+
+PreToolUse hook (đọc JSON từ stdin). `review-gate.py mark` đánh dấu HEAD hiện tại.
+Nguyên tắc: thấy push mà không kiểm chứng được thì chặn.
+Đây là lời nhắc chắc tay, không phải ranh giới bảo mật: script, alias và tool MCP không bị kiểm tra.
+"""
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+# lệnh được phép đứng cùng push; mọi thứ khác có thể đổi HEAD hoặc thư mục
+COMPANIONS = {"cd", "echo", "cat", "head", "tail", "grep", "true"}
+READONLY_GIT = {"status", "log", "diff", "branch", "remote"}
+ALONE = "Chạy lệnh push thành một lệnh riêng, dạng `git -C <đường dẫn thật> push ...`."
+MAYBE_PUSH = re.compile(r"\bgit\b[^\n;&|]*\bpush\b|\bgh\b[^\n;&|]*\bpr\s+(create|new)\b")
+
+
+def git(cwd, *args):
+    r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def marker(cwd):
+    path = git(cwd, "rev-parse", "--git-path", "claude-reviewed")
+    return os.path.join(cwd, path) if path else None
+
+
+def mark():
+    cwd = os.getcwd()
+    head = git(cwd, "rev-parse", "HEAD")
+    if not head:
+        sys.exit("review-gate: không ở trong repo git có commit")
+    if git(cwd, "status", "--porcelain", "--untracked-files=no"):
+        sys.exit("review-gate: còn thay đổi chưa commit, commit rồi mới đánh dấu")
+    with open(marker(cwd), "w") as f:
+        f.write(head)
+    print(f"Đã đánh dấu review cho {head[:7]}")
+
+
+def clean(command):
+    """Bỏ thân heredoc, nối dòng, comment và chuyển hướng (giữ nguyên chuỗi trong ngoặc)."""
+    command = command.replace("\\\n", " ")
+    command = re.sub(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", r"\3", command, flags=re.S)
+    return re.sub(
+        r"""("(?:\\.|[^"\\])*"|'[^']*')|(?<![^\s;&|()])#[^\n]*|\d*>&\d+|&?\d*>>?[ \t]*[\w./~-]+""",
+        lambda m: m.group(1) or "", command)
+
+
+def segments(command):
+    lex = shlex.shlex(clean(command), posix=True, punctuation_chars="();<>|&\n`")
+    lex.whitespace = " \t\r"
+    lex.whitespace_split = True
+    lex.commenters = ""
+    seg = []
+    for tok in lex:
+        if tok and all(c in "();<>|&\n`" for c in tok):
+            yield seg
+            seg = []
+        else:
+            seg.append(tok)
+    yield seg
+
+
+def find_push(seg):
+    """(chương trình, tuỳ chọn trước lệnh con, tham số) nếu đoạn này push hoặc tạo PR."""
+    for i, tok in enumerate(seg):
+        prog = os.path.basename(tok)
+        if prog not in ("git", "gh"):
+            continue
+        rest, opts = seg[i + 1:], []
+        while rest and rest[0].startswith("-"):
+            n = 2 if rest[0] in ("-C", "-c", "-R", "--repo", "--git-dir", "--work-tree", "--namespace") else 1
+            opts += rest[:n]
+            rest = rest[n:]
+        if prog == "git" and rest[:1] == ["push"]:
+            return prog, opts, rest[1:]
+        if prog == "gh" and rest[:1] == ["pr"] and rest[1:2] in (["create"], ["new"]):
+            return prog, opts, rest[2:]
+    return None
+
+
+def nested(seg):
+    """Lệnh giấu trong `bash -c "..."`, "$(...)" hoặc backtick."""
+    shell = any(os.path.basename(t) in ("bash", "sh", "zsh", "eval") for t in seg)
+    for tok in seg:
+        if shell and " " in tok:
+            yield tok
+        else:
+            for a, b in re.findall(r"\$\((.*)\)|`([^`]*)`", tok, flags=re.S):
+                yield a or b
+
+
+def has_push(command):
+    return any(find_push(s) or any(has_push(n) for n in nested(s)) for s in segments(command))
+
+
+def pushed_refs(prog, args):
+    """Các ref sẽ được đẩy; None nếu không kiểm chứng được."""
+    if prog == "gh":
+        for i, a in enumerate(args):
+            if a in ("--head", "-H") or a.startswith("--head="):
+                value = a.split("=", 1)[1] if "=" in a else "".join(args[i + 1:i + 2])
+                return [value.split(":")[-1]]
+        return ["HEAD"]
+    if {"--all", "--mirror", "--branches", "--tags"} & set(args):
+        return None
+    words, skip = [], False
+    for a in args:
+        if skip:
+            skip = False
+        elif a in ("-o", "--push-option", "--repo"):
+            skip = True
+        elif not a.startswith("-"):
+            words.append(a)
+    sources = [r.lstrip("+").split(":")[0] for r in words[1:]]
+    return [s for s in sources if s] if sources else ["HEAD"]
+
+
+def check(command, cwd):
+    """Trả về lý do chặn, hoặc None."""
+    segs = [s for s in segments(command) if s]
+    if not has_push(command):
+        return None
+    for seg in segs:
+        while seg and re.match(r"\w+=", seg[0]):
+            seg = seg[1:]
+        if not seg:
+            continue
+        found = find_push(seg)
+        prog = os.path.basename(seg[0])
+        if not found:
+            if any(has_push(n) for n in nested(seg)):
+                return ALONE
+            if prog == "cd":
+                target = seg[-1]
+                if len(seg) < 2 or target == "-" or "$" in target or "`" in target or cwd is None:
+                    cwd = None
+                else:
+                    cwd = os.path.join(cwd, os.path.expanduser(target))
+            elif not (prog in COMPANIONS or (prog == "git" and seg[1:2] and seg[1] in READONLY_GIT)):
+                return ALONE
+            continue
+        kind, opts, args = found
+        if prog != kind or {"--git-dir", "--work-tree"} & set(opts):
+            return ALONE
+        if kind == "git" and {"--dry-run", "-n", "--delete", "-d"} & set(args):
+            continue
+        repo = cwd
+        for flag, value in zip(opts, opts[1:]):
+            if flag == "-C" and repo is not None:
+                repo = None if "$" in value or "`" in value else os.path.join(repo, os.path.expanduser(value))
+        head = repo and git(repo, "rev-parse", "HEAD")
+        if not head:
+            return f"Không xác định được repo sẽ push. {ALONE}"
+        refs = pushed_refs(kind, args)
+        if refs is None:
+            return "Không kiểm chứng được --all/--mirror/--tags. Push từng nhánh đã review."
+        try:
+            with open(marker(repo)) as f:
+                reviewed = f.read().strip()
+        except OSError:
+            reviewed = ""
+        for ref in refs:
+            sha = git(repo, "rev-parse", "--verify", "-q", ref + "^{commit}")
+            if not sha or sha != reviewed:
+                return (f"{ref} ({(sha or '?')[:7]}) của {os.path.realpath(repo)} chưa được review. Làm theo mục "
+                        "'Review trước khi push' trong quy tắc đầu phiên, sau đó chạy "
+                        f"`python3 \"{os.path.abspath(__file__)}\" mark` trong repo đó.")
+    return None
+
+
+def decide(command, cwd):
+    try:
+        return check(command, cwd)
+    except Exception as e:  # hook lỗi thì Claude Code vẫn chạy lệnh, nên phải tự chặn
+        if MAYBE_PUSH.search(command):
+            return f"Không kiểm tra được lệnh ({type(e).__name__}). {ALONE}"
+    return None
+
+
+def main():
+    if sys.argv[1:] == ["mark"]:
+        return mark()
+    data = json.load(sys.stdin)
+    command = data.get("tool_input", {}).get("command", "")
+    if not re.search(r"push|\bpr\b", command):
+        return
+    reason = decide(command, data.get("cwd") or os.getcwd())
+    if reason:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
