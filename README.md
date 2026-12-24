@@ -17,10 +17,21 @@ cài plugin khi được hỏi. Nếu không được hỏi:
 
 (lặp lại lệnh install cho các plugin còn lại trong `enabledPlugins`).
 
-## Cloud session
+## Tự chạy trên cloud session (claude.ai/code)
 
-`.claude/hooks/session-start.sh` chạy khi mở session (chỉ khi `CLAUDE_CODE_REMOTE=true`) và cài mọi plugin
-đang bật trong `.claude/settings.json`. `install.py` chép hook này vào project đích.
+Cloud không tự thêm marketplace khai báo trong repo, nên dùng các cách dưới đây:
+
+1. **Mọi repo:** dán nội dung `setup-cloud.sh` vào ô *Setup script* của cloud environment.
+   Network access cần cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
+   Cloud lưu lại máy đã setup: muốn cài lại ngay (tải lỗi, kit mới) thì sửa script một chút và lưu.
+2. **Một repo:** `python3 devsetup/install.py /đường/dẫn/project --cloud`, rồi commit thư mục `.claude/`.
+
+Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn và `/dev-flow`.
+Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/customize/plugins.
+
+Muốn cài đủ plugin thay vì bản rút gọn: chạy `install.py` không kèm `--cloud`. Lệnh này chép
+`.claude/hooks/session-start.sh`, hook chạy khi mở cloud session và cài mọi plugin đang bật trong
+`.claude/settings.json`. Đừng dùng chung với `setup-cloud.sh`, vì rules và cổng chặn sẽ bị cài hai lần.
 
 ## Yêu cầu
 
@@ -30,8 +41,7 @@ cài plugin khi được hỏi. Nếu không được hỏi:
 
 - Cổng chặn chỉ xem lệnh Claude chạy qua Bash. **Không chặn** tool MCP của GitHub, script chứa lệnh push,
   git alias, hay lệnh bạn tự gõ. Lệnh push phức tạp bị từ chối; chạy dạng `git -C <đường dẫn> push ...`.
-- Chạy test cổng chặn: `python3 tests/test_review_gate.py`.
-- Cloud session: xem mục dưới.
+- Chạy test cổng chặn: `python3 tests/test_review_gate.py` (cài đặt: `tests/test_install.py`).
 - `context7` cần environment cho phép host `mcp.context7.com`.
 - `claude-mem` lưu dữ liệu trong container, nên mất khi container cloud bị thu hồi. Ở session mới, hook khởi động của nó có thể báo lỗi ENOENT một lần.
 - `playwright` chạy `npx @playwright/mcp@latest`, phần này không được ghim theo `sha`.
