@@ -41,14 +41,23 @@ UNREVIEWED = [
 # không liên quan tới push: luôn cho qua
 HARMLESS = [
     'echo "git push"', "git commit -m 'push button'", "git log --grep=push", "git push --dry-run",
-    "cat > R.md <<'EOF'\ngit push\nEOF", "# git push\nls", "git push origin --delete old", "gh pr view 1",
+    "cat > R.md <<'EOF'\ngit push\nEOF", "# git push\nls", "gh pr view 1",
 ]
 # sau khi review main
 REVIEWED_OK = ["git push", "git push origin main", "git push 2>&1 | tail", "gh pr create --head main",
-               "git status && git push", f"cd {repo} && git push -u origin HEAD"]
+               "git status && git push", f"cd {repo} && git push -u origin HEAD",
+               "git push -q -o ci.skip origin main", 'echo "a || (b)" && git push']
 REVIEWED_DENY = ["git push origin other", "git push --all", "gh pr create --head other",
                  "git update-ref HEAD other && git push", "git commit --allow-empty -m x && git push",
-                 "git push origin main other"]
+                 "git push origin main other",
+                 # xoá, ghi đè, hoặc làm HEAD/thư mục khác với thứ hook đã kiểm tra
+                 "git branch -f main other && git push", "git remote set-url origin x && git push",
+                 'echo "$(git commit --allow-empty -m x)" && git push', "echo `git commit` && git push",
+                 f"true || cd {repo} && git push", f"(cd {repo}); git push", f"false && cd {repo}; git push",
+                 f"cd {repo} & git push", "git push --repo origin other", "git push --follow-tags",
+                 "git -c push.default=matching push", "git push --force origin main", "git push -uf origin main",
+                 "git push --force-with-lease", "git push origin +main", "git push origin :main",
+                 "git push origin --delete old", "git push -d origin old", "git push --prune origin main"]
 
 fails = []
 

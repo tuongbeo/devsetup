@@ -28,18 +28,37 @@ def hook(claude_dir, command, **extra):
 
 
 run("git", "init", "-q", str(project), check=True)
+(project / ".claude" / "rules").mkdir(parents=True)
+(project / ".claude" / "rules" / "dev-kit.md").write_text("cũ\n")
 for _ in range(2):
     assert run("python3", str(KIT / "install.py"), "--user").returncode == 0
     assert run("python3", str(KIT / "install.py"), str(project), "--cloud").returncode == 0
 assert (home / ".claude" / "CLAUDE.md").read_text() == "- ghi chú riêng\n"
 for claude_dir, extra in [(home / ".claude", {}), (project / ".claude", {"CLAUDE_PROJECT_DIR": str(project)})]:
-    assert "__GATE__" not in (claude_dir / "rules" / "dev-kit.md").read_text()
+    assert "__GATE__" not in (claude_dir / "rules" / "devsetup.md").read_text()
     assert "deny" in hook(claude_dir, "git push", **extra).stdout
 assert not (project / ".claude" / "skills").exists()
-assert "dev-flow" not in (project / ".claude" / "rules" / "dev-kit.md").read_text()
-assert "CLAUDE_PROJECT_DIR" not in (project / ".claude" / "rules" / "dev-kit.md").read_text()
+assert "dev-flow" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
+assert "CLAUDE_PROJECT_DIR" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
 (project / ".claude" / "hooks" / "review-gate.py").unlink()
 r = hook(project / ".claude", "ls", CLAUDE_PROJECT_DIR=str(project))
 assert r.returncode == 0, r.stderr
 assert run("python3", str(KIT / "install.py"), str(project), "--user").returncode != 0
+assert not (project / ".claude" / "rules" / "dev-kit.md").exists()
+
+# project cài từ thời "dev-kit" được chuyển sang tên mới, giữ lựa chọn tắt plugin
+old = tmp / "old"
+(old / ".claude").mkdir(parents=True)
+(old / ".claude" / "settings.json").write_text(json.dumps({
+    "extraKnownMarketplaces": {"dev-kit": {"source": {"source": "github", "repo": "o/r"}}},
+    "enabledPlugins": {"kit@dev-kit": True, "playwright@dev-kit": False}}))
+for _ in range(2):
+    assert run("python3", str(KIT / "install.py"), str(old), "--repo", "o/r").returncode == 0
+text = (old / ".claude" / "settings.json").read_text()
+assert "dev-kit" not in text, text
+new = json.loads(text)
+assert list(new["extraKnownMarketplaces"]) == ["devsetup"]
+assert new["enabledPlugins"]["kit@devsetup"] is True
+assert new["enabledPlugins"]["playwright@devsetup"] is False
+assert len(new["hooks"]["SessionStart"]) == 1
 print("install: đúng")

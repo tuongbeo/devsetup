@@ -14,7 +14,10 @@ import sys
 
 # lệnh được phép đứng cùng push; mọi thứ khác có thể đổi HEAD hoặc thư mục
 COMPANIONS = {"cd", "echo", "cat", "head", "tail", "grep", "true"}
-READONLY_GIT = {"status", "log", "diff", "branch", "remote"}
+READONLY_GIT = {"status", "log", "diff"}
+# cờ push được phép; cờ khác (ép, xoá, đẩy thêm ref, đổi remote) thì chặn
+PUSH_FLAGS = {"-u", "--set-upstream", "-v", "--verbose", "-q", "--quiet", "--porcelain", "--progress",
+              "--no-progress", "--atomic", "--no-verify", "-o", "--push-option"}
 ALONE = "Chạy lệnh push thành một lệnh riêng, dạng `git -C <đường dẫn thật> push ...`."
 MAYBE_PUSH = re.compile(r"\bgit\b[^\n;&|]*\bpush\b|\bgh\b[^\n;&|]*\bpr\s+(create|new)\b")
 
@@ -50,14 +53,22 @@ def clean(command):
         lambda m: m.group(1) or "", command)
 
 
-def segments(command):
+def tokens(command):
     lex = shlex.shlex(clean(command), posix=True, punctuation_chars="();<>|&\n`")
     lex.whitespace = " \t\r"
     lex.whitespace_split = True
     lex.commenters = ""
+    return lex
+
+
+def is_operator(tok):
+    return bool(tok) and all(c in "();<>|&\n`" for c in tok)
+
+
+def segments(command):
     seg = []
-    for tok in lex:
-        if tok and all(c in "();<>|&\n`" for c in tok):
+    for tok in tokens(command):
+        if is_operator(tok):
             yield seg
             seg = []
         else:
@@ -98,21 +109,44 @@ def has_push(command):
     return any(find_push(s) or any(has_push(n) for n in nested(s)) for s in segments(command))
 
 
+def unsafe_shell(command):
+    """Cú pháp làm HEAD hoặc thư mục lúc push khác với thứ hook đã kiểm tra."""
+    toks = list(tokens(command))
+    for i, tok in enumerate(toks):
+        if is_operator(tok):
+            if set(tok) & set("()`") or "||" in tok:
+                return True
+        elif "$(" in tok or "`" in tok:
+            return True
+        # cd chỉ được đứng đầu lệnh và nối bằng && ; hoặc xuống dòng
+        elif tok == "cd" and (i == 0 or is_operator(toks[i - 1])):
+            end = next((t for t in toks[i + 1:] if is_operator(t)), None)
+            if i or end not in ("&&", ";", "\n"):
+                return True
+    return False
+
+
+def unsafe_push(opts, args):
+    """Cờ, config hoặc refspec mà hook không kiểm chứng được."""
+    if any(flag == "-c" and value.startswith(("push.", "remote.")) for flag, value in zip(opts, opts[1:])):
+        return True
+    return any((a.startswith("-") and a.split("=", 1)[0] not in PUSH_FLAGS) or a.startswith(("+", ":"))
+               for a in args)
+
+
 def pushed_refs(prog, args):
-    """Các ref sẽ được đẩy; None nếu không kiểm chứng được."""
+    """Các ref sẽ được đẩy."""
     if prog == "gh":
         for i, a in enumerate(args):
             if a in ("--head", "-H") or a.startswith("--head="):
                 value = a.split("=", 1)[1] if "=" in a else "".join(args[i + 1:i + 2])
                 return [value.split(":")[-1]]
         return ["HEAD"]
-    if {"--all", "--mirror", "--branches", "--tags"} & set(args):
-        return None
     words, skip = [], False
     for a in args:
         if skip:
             skip = False
-        elif a in ("-o", "--push-option", "--repo"):
+        elif a in ("-o", "--push-option"):
             skip = True
         elif not a.startswith("-"):
             words.append(a)
@@ -125,6 +159,8 @@ def check(command, cwd):
     segs = [s for s in segments(command) if s]
     if not has_push(command):
         return None
+    if unsafe_shell(command):
+        return ALONE
     for seg in segs:
         while seg and re.match(r"\w+=", seg[0]):
             seg = seg[1:]
@@ -147,8 +183,12 @@ def check(command, cwd):
         kind, opts, args = found
         if prog != kind or {"--git-dir", "--work-tree"} & set(opts):
             return ALONE
-        if kind == "git" and {"--dry-run", "-n", "--delete", "-d"} & set(args):
-            continue
+        if kind == "git":
+            if {"--dry-run", "-n"} & set(args):
+                continue
+            if unsafe_push(opts, args):
+                return ("Cổng chặn không cho push ép, xoá nhánh, --all/--tags hay đổi remote. "
+                        "Cần thật thì người dùng tự gõ lệnh.")
         repo = cwd
         for flag, value in zip(opts, opts[1:]):
             if flag == "-C" and repo is not None:
@@ -157,8 +197,6 @@ def check(command, cwd):
         if not head:
             return f"Không xác định được repo sẽ push. {ALONE}"
         refs = pushed_refs(kind, args)
-        if refs is None:
-            return "Không kiểm chứng được --all/--mirror/--tags. Push từng nhánh đã review."
         try:
             with open(marker(repo)) as f:
                 reviewed = f.read().strip()

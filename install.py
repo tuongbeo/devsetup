@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thêm dev-kit vào một project: ghi .claude/settings.json, giữ nguyên các mục khác.
+"""Thêm devsetup vào một project: ghi .claude/settings.json, giữ nguyên các mục khác.
 
 Dùng: python3 install.py <thư-mục-project> [--repo owner/tên | --path /đường/dẫn/kit]
       python3 install.py <thư-mục-project> --cloud   (chép thẳng vào project, chạy được trên cloud)
@@ -19,6 +19,7 @@ UPSTREAM = {
     "claude-mem": ["thedotmack"],
 }
 HOOK = ".claude/hooks/session-start.sh"
+OLD_NAME = "dev-kit"
 
 
 def origin_repo():
@@ -48,13 +49,14 @@ def vendor(claude_dir, script_dir, rules_dir):
         hooks.append({"matcher": "Bash", "hooks": [{"type": "command", "command": command, "timeout": 20}]})
 
     written = [
-        (claude_dir / "rules" / "dev-kit.md", rules),
+        (claude_dir / "rules" / "devsetup.md", rules),
         (claude_dir / "hooks" / "review-gate.py", (plugin / "hooks" / "review-gate.py").read_text()),
         (settings_file, json.dumps(settings, indent=2, ensure_ascii=False) + "\n"),
     ]
     for target, text in written:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
+    (claude_dir / "rules" / f"{OLD_NAME}.md").unlink(missing_ok=True)  # không thì rules nạp hai lần
     print(f"Đã ghi vào {claude_dir}")
     ignored = subprocess.run(["git", "-C", str(claude_dir), "check-ignore", *[str(t) for t, _ in written]],
                              capture_output=True, text=True).stdout.strip()
@@ -97,8 +99,12 @@ def main():
     market = json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     name = market["name"]
 
-    settings.setdefault("extraKnownMarketplaces", {})[name] = {"source": source}
+    markets = settings.setdefault("extraKnownMarketplaces", {})
+    markets.pop(OLD_NAME, None)
+    markets[name] = {"source": source}
     enabled = settings.setdefault("enabledPlugins", {})
+    for key in [k for k in enabled if k.endswith(f"@{OLD_NAME}")]:
+        enabled.setdefault(f"{key.split('@')[0]}@{name}", enabled.pop(key))
     before = dict(enabled)
     for p in market["plugins"]:
         enabled.setdefault(f"{p['name']}@{name}", True)
