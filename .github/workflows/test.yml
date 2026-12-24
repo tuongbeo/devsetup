@@ -9,7 +9,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # repo dùng SHA-256, actions/checkout coi SHA 64 ký tự là tên ref nên lỗi; clone tự nhận đúng định dạng
+      - run: |
+          git clone -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git fetch -q origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
       - run: python3 tests/test_review_gate.py
       - run: python3 tests/test_install.py
       - run: bash -n setup-cloud.sh && bash -n .claude/hooks/session-start.sh
