@@ -106,15 +106,6 @@
       }
     },
     {
-      "name": "context7",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "external_plugins/context7",
-        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
-      }
-    },
-    {
       "name": "playwright",
       "source": {
         "source": "git-subdir",
