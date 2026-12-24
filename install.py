@@ -14,7 +14,9 @@ UPSTREAM = {
     "superpowers": ["superpowers-marketplace", "claude-plugins-official"],
     "ponytail": ["ponytail"],
     "caveman": ["caveman"],
+    "claude-mem": ["thedotmack"],
 }
+HOOK = ".claude/hooks/session-start.sh"
 
 
 def origin_repo():
@@ -45,8 +47,8 @@ def main():
         ap.error("kit chưa có remote GitHub, truyền --repo hoặc --path")
 
     target = a.project / ".claude" / "settings.json"
-    settings = json.loads(target.read_text()) if target.exists() else {}
-    market = json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text())
+    settings = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+    market = json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     name = market["name"]
 
     settings.setdefault("extraKnownMarketplaces", {})[name] = {"source": source}
@@ -69,12 +71,20 @@ def main():
         "CAVEMAN_SUBAGENT_MATCHER": "^(general-purpose|claude)$",
     }.items():
         env.setdefault(key, value)
+    command = f'bash "$CLAUDE_PROJECT_DIR/{HOOK}"'
+    starts = settings.setdefault("hooks", {}).setdefault("SessionStart", [])
+    if not any(h.get("command") == command for group in starts for h in group.get("hooks", [])):
+        starts.append({"hooks": [{"type": "command", "command": command, "timeout": 600}]})
     for key, old in before.items():
         if enabled[key] != old:
             print(f"Đổi {key}: {old} -> {enabled[key]}")
     target.parent.mkdir(exist_ok=True)
-    target.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
-    print(f"Đã ghi {target}. Xem lại rồi commit file này.")
+    target.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    hook = a.project / HOOK
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_bytes((KIT / HOOK).read_bytes())
+    hook.chmod(0o755)
+    print(f"Đã ghi {target}. Xem lại rồi commit thư mục .claude/.")
 
 
 if __name__ == "__main__":
