@@ -1,7 +1,7 @@
 # devsetup
 
 Bộ cài Claude Code dùng chung cho các project: superpowers, ponytail, caveman, Trail of Bits,
-code-review, pr-review-toolkit, quy tắc review theo độ lớn diff và cổng chặn push.
+code-review, pr-review-toolkit, context7, playwright, claude-mem, quy tắc review theo độ lớn diff và cổng chặn push.
 Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
 
 ## Thêm vào một project
@@ -9,7 +9,7 @@ Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), kh�
     git clone https://github.com/tuongbeo/devsetup
     python3 devsetup/install.py /đường/dẫn/project
 
-Commit `.claude/settings.json` của project. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục,
+Commit thư mục `.claude/` của project. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục,
 cài plugin khi được hỏi. Nếu không được hỏi:
 
     claude plugin marketplace add tuongbeo/devsetup
@@ -19,7 +19,7 @@ cài plugin khi được hỏi. Nếu không được hỏi:
 
 ## Tự chạy trên cloud session (claude.ai/code)
 
-Cloud không tự thêm marketplace khai báo trong repo, nên dùng một hoặc cả hai cách:
+Cloud không tự thêm marketplace khai báo trong repo, nên dùng các cách dưới đây:
 
 1. **Mọi repo:** dán nội dung `setup-cloud.sh` vào ô *Setup script* của cloud environment.
    Network access cần cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
@@ -28,6 +28,10 @@ Cloud không tự thêm marketplace khai báo trong repo, nên dùng một hoặ
 
 Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn và `/dev-flow`.
 Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/customize/plugins.
+
+Muốn cài đủ plugin thay vì bản rút gọn: chạy `install.py` không kèm `--cloud`. Lệnh này chép
+`.claude/hooks/session-start.sh`, hook chạy khi mở cloud session và cài mọi plugin đang bật trong
+`.claude/settings.json`. Đừng dùng chung với `setup-cloud.sh`, vì rules và cổng chặn sẽ bị cài hai lần.
 
 ## Yêu cầu
 
@@ -38,6 +42,9 @@ Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/cust
 - Cổng chặn chỉ xem lệnh Claude chạy qua Bash. **Không chặn** tool MCP của GitHub, script chứa lệnh push,
   git alias, hay lệnh bạn tự gõ. Lệnh push phức tạp bị từ chối; chạy dạng `git -C <đường dẫn> push ...`.
 - Chạy test cổng chặn: `python3 tests/test_review_gate.py` (cài đặt: `tests/test_install.py`).
+- `context7` cần environment cho phép host `mcp.context7.com`.
+- `claude-mem` lưu dữ liệu trong container, nên mất khi container cloud bị thu hồi. Ở session mới, hook khởi động của nó có thể báo lỗi ENOENT một lần.
+- `playwright` chạy `npx @playwright/mcp@latest`, phần này không được ghim theo `sha`.
 - Ledger của ponytail mặc định bật (ghi CSV tại máy). Tắt bằng `/plugin configure ponytail@dev-kit`.
 - Gỡ khỏi project: bỏ các mục `dev-kit` trong `.claude/settings.json`.
 

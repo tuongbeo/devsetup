@@ -1,0 +1,61 @@
+{
+  "extraKnownMarketplaces": {
+    "dev-kit": {
+      "source": {
+        "source": "github",
+        "repo": "tuongbeo/devsetup"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "kit@dev-kit": true,
+    "superpowers@dev-kit": true,
+    "superpowers@claude-plugins-official": false,
+    "superpowers@superpowers-marketplace": false,
+    "ponytail@dev-kit": true,
+    "ponytail@ponytail": false,
+    "caveman@dev-kit": true,
+    "caveman@caveman": false,
+    "differential-review@dev-kit": true,
+    "differential-review@trailofbits": false,
+    "static-analysis@dev-kit": true,
+    "static-analysis@trailofbits": false,
+    "sharp-edges@dev-kit": true,
+    "sharp-edges@trailofbits": false,
+    "insecure-defaults@dev-kit": true,
+    "insecure-defaults@trailofbits": false,
+    "supply-chain-risk-auditor@dev-kit": true,
+    "supply-chain-risk-auditor@trailofbits": false,
+    "variant-analysis@dev-kit": true,
+    "variant-analysis@trailofbits": false,
+    "code-review@dev-kit": true,
+    "code-review@claude-plugins-official": false,
+    "pr-review-toolkit@dev-kit": true,
+    "pr-review-toolkit@claude-plugins-official": false,
+    "context7@dev-kit": true,
+    "context7@claude-plugins-official": false,
+    "playwright@dev-kit": true,
+    "playwright@claude-plugins-official": false,
+    "claude-mem@dev-kit": true,
+    "claude-mem@thedotmack": false
+  },
+  "env": {
+    "PONYTAIL_DEFAULT_MODE": "full",
+    "CAVEMAN_DEFAULT_MODE": "caveman",
+    "PONYTAIL_SUBAGENT_MATCHER": "^(general-purpose|claude)$",
+    "CAVEMAN_SUBAGENT_MATCHER": "^(general-purpose|claude)$"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
