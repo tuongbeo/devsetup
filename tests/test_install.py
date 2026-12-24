@@ -35,6 +35,8 @@ assert (home / ".claude" / "CLAUDE.md").read_text() == "- ghi chú riêng\n"
 for claude_dir, extra in [(home / ".claude", {}), (project / ".claude", {"CLAUDE_PROJECT_DIR": str(project)})]:
     assert "__GATE__" not in (claude_dir / "rules" / "dev-kit.md").read_text()
     assert "deny" in hook(claude_dir, "git push", **extra).stdout
+assert not (project / ".claude" / "skills").exists()
+assert "dev-flow" not in (project / ".claude" / "rules" / "dev-kit.md").read_text()
 assert "CLAUDE_PROJECT_DIR" not in (project / ".claude" / "rules" / "dev-kit.md").read_text()
 (project / ".claude" / "hooks" / "review-gate.py").unlink()
 r = hook(project / ".claude", "ls", CLAUDE_PROJECT_DIR=str(project))
