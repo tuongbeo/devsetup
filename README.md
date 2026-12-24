@@ -32,12 +32,12 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
    git clone --depth 1 https://github.com/tuongbeo/devsetup "$d/devsetup"
    python3 "$d/devsetup/install.py" "$PWD"
    Installer báo "bản chép thẳng" thì chạy lại với --cloud. Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
-5. Kiểm tra:
+5. Kiểm tra (bản --cloud: thay hai mục đầu bằng việc có đủ .claude/settings.json với hook PreToolUse, .claude/hooks/review-gate.py, .claude/rules/devsetup.md, rồi bỏ qua bước 6):
    - .claude/settings.json là JSON hợp lệ, có marketplace devsetup và hook SessionStart.
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
    - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh` không in gì. Nếu có in, sửa .gitignore vừa đủ để hai file được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
-   claude plugin marketplace list | grep -q dev-kit && claude plugin marketplace remove dev-kit
+   claude plugin marketplace list   # còn "dev-kit" thì KHÔNG tự gỡ: dừng và báo tôi
    claude plugin marketplace add tuongbeo/devsetup
    claude plugin marketplace list   # không thấy devsetup thì dừng và báo
    python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done

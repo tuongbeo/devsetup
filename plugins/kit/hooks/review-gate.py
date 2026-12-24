@@ -57,7 +57,8 @@ def clean_heredocs(command):
 
     def heredoc(m):
         # thân heredoc đưa vào shell là lệnh sẽ chạy, phải giữ lại
-        fed_to_shell = re.search(r"\b(bash|sh|zsh)\b[^\n;&|]*$", m.string[:m.start()])
+        fed_to_shell = re.search(r"(?:^|[;&|\n(])[ \t]*(?:(?:sudo|env|\w+=\S*)[ \t]+)*(?:\S*/)?(?:bash|sh|zsh)(?![\w.-])[^\n;&|]*$",
+                                 m.string[:m.start()])
         return m.group(0) if fed_to_shell else m.group(3)
 
     return re.sub(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
@@ -130,6 +131,7 @@ def has_substitution(command):
     command = re.sub(r"\$\(cat " + heredoc + r"\n[ \t]*\)", "", command, flags=re.S)  # thân PR/commit
     command = re.sub(heredoc + r"(?=\n|$)", "", command, flags=re.S)
     command = re.sub(r"""("(?:\\.|[^"\\])*")|'[^']*'|(?<![^\s;&|()])#[^\n]*""", lambda m: m.group(1) or "", command)
+    command = re.sub(r"\\.", "", command)  # \` và \$( là chữ thường
     return "$(" in command or "`" in command
 
 
@@ -219,7 +221,7 @@ def check(command, cwd):
         return ALONE
     for seg in segs:
         while seg and re.match(r"\w+=", seg[0]):
-            if seg[0].startswith("GIT_"):  # đổi repo hoặc config mà hook không thấy
+            if re.match(r"GIT_(DIR|WORK_TREE|COMMON_DIR|NAMESPACE|CONFIG)", seg[0]):  # đổi repo hoặc config mà hook không thấy
                 return ALONE
             seg = seg[1:]
         if not seg:
