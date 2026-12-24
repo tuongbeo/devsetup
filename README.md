@@ -26,7 +26,10 @@ Cloud không tự thêm marketplace khai báo trong repo, nên dùng các cách 
    Cloud lưu lại máy đã setup: muốn cài lại ngay (tải lỗi, kit mới) thì sửa script một chút và lưu.
 2. **Một repo:** `python3 devsetup/install.py /đường/dẫn/project --cloud`, rồi commit thư mục `.claude/`.
 
-Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn và `/dev-flow`.
+Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn.
+
+Luồng làm việc: gõ `/superpowers:brainstorming` (feature) hoặc `/superpowers:systematic-debugging` (bugfix),
+các skill sau tự nối tiếp. Lệnh này cần plugin `superpowers`.
 Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/customize/plugins.
 
 Muốn cài đủ plugin thay vì bản rút gọn: chạy `install.py` không kèm `--cloud`. Lệnh này chép

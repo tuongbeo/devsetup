@@ -1,5 +1,5 @@
 {
   "name": "kit",
-  "version": "1.0.0",
-  "description": "Quy tắc review, cổng chặn push, /kit:dev-flow"
+  "version": "1.1.0",
+  "description": "Quy tắc review và an toàn, cổng chặn push"
 }

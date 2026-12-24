@@ -28,18 +28,16 @@ def origin_repo():
 
 
 def vendor(claude_dir, script_dir, rules_dir):
-    """Chép quy tắc, cổng chặn và dev-flow vào thư mục .claude, không cần marketplace.
+    """Chép quy tắc, cổng chặn vào thư mục .claude, không cần marketplace.
 
     script_dir là đường dẫn tới claude_dir như hook thấy, rules_dir là như tool Bash thấy
     (CLAUDE_PROJECT_DIR chỉ có trong hook).
     """
     plugin = KIT / "plugins" / "kit"
     gate = f"{script_dir}/hooks/review-gate.py"
-    rules = (plugin / "rules.md").read_text().replace("__GATE__", f"{rules_dir}/hooks/review-gate.py").replace("/kit:dev-flow", "/dev-flow")
+    rules = (plugin / "rules.md").read_text().replace("__GATE__", f"{rules_dir}/hooks/review-gate.py")
     rules += "\nSkill nào ở bảng trên chưa cài thì dùng `code-review` có sẵn và ghi rõ đã bỏ qua gì.\n\n"
     rules += (plugin / "rules-background.md").read_text()
-    skill = (plugin / "skills" / "dev-flow" / "SKILL.md").read_text()
-    skill = skill.replace("/kit:dev-flow", "/dev-flow").replace(" của plugin `kit`", "")
 
     settings_file = claude_dir / "settings.json"
     settings = json.loads(settings_file.read_text()) if settings_file.exists() else {}
@@ -51,7 +49,6 @@ def vendor(claude_dir, script_dir, rules_dir):
 
     written = [
         (claude_dir / "rules" / "dev-kit.md", rules),
-        (claude_dir / "skills" / "dev-flow" / "SKILL.md", skill),
         (claude_dir / "hooks" / "review-gate.py", (plugin / "hooks" / "review-gate.py").read_text()),
         (settings_file, json.dumps(settings, indent=2, ensure_ascii=False) + "\n"),
     ]

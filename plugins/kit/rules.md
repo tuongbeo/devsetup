@@ -3,13 +3,20 @@
 ## Gọi skill
 Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `superpowers:using-superpowers`.
 
-- Không tự bắt đầu một skill superpowers. Chỉ gọi khi tôi gõ lệnh, nêu tên, hoặc chạy `/kit:dev-flow`. Khi đã bắt đầu, được gọi tiếp các skill mà nó dẫn tới.
+- Không tự bắt đầu một skill superpowers. Chỉ gọi khi tôi gõ lệnh hoặc nêu tên. Khi đã bắt đầu, được gọi tiếp các skill mà nó dẫn tới.
 - Được tự gọi các skill review ở mục dưới, không cần hỏi.
 - Skill hoặc agent khác của Trail of Bits và các plugin: đề xuất một câu rồi chờ tôi đồng ý.
 - ponytail và TDD của superpowers lệch nhau về test thì theo TDD.
 
+## An toàn
+- Làm trên nhánh riêng, không commit thẳng vào nhánh mặc định.
+- Repo có thể đang chạy production: không restart, deploy, migrate hay xoá dữ liệu khi chưa được tôi đồng ý.
+
+## Hotfix
+Sửa nhỏ nhất có thể, kèm một test tái hiện. Chờ tôi đồng ý trước khi deploy, rồi ghi lại việc còn nợ.
+
 ## Review trước khi push
-Áp dụng sau khi một skill superpowers (hoặc `/kit:dev-flow`) viết hay sửa code xong, và trước mọi lần push hoặc tạo PR.
+Áp dụng sau khi một skill superpowers viết hay sửa code xong, và trước mọi lần push hoặc tạo PR.
 
 1. Commit, rồi xem diff của nhánh so với nhánh mặc định (`git diff <base>...HEAD --stat`).
 2. Chạy theo độ lớn:
@@ -20,6 +27,7 @@ Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `super
 | Nhỏ: dưới 50 dòng code và không nhạy cảm | `ponytail:ponytail-review`, `code-review` (có sẵn) |
 | Từ 50 dòng, hoặc nhạy cảm | Thêm `/pr-review-toolkit:review-pr` |
 | Sắp tạo hoặc cập nhật PR (trừ diff chỉ tài liệu) | Thêm `differential-review:differential-review`, `/insecure-defaults:audit` |
+| Thiết kế API hoặc cấu hình mới | Thêm `sharp-edges:sharp-edges` |
 | Đổi dependency | Thêm `supply-chain-risk-auditor:supply-chain-risk-auditor` |
 
 Nhạy cảm: auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.

@@ -7,7 +7,7 @@
     {
       "name": "kit",
       "source": "./plugins/kit",
-      "description": "Quy tắc review, cổng chặn push, /kit:dev-flow"
+      "description": "Quy tắc review và an toàn, cổng chặn push"
     },
     {
       "name": "superpowers",
