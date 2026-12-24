@@ -1,23 +1,79 @@
 # devsetup
 
-Bộ cài Claude Code dùng chung cho các project: superpowers, ponytail, caveman, Trail of Bits,
-code-review, pr-review-toolkit, playwright, claude-mem, quy tắc review theo độ lớn diff và cổng chặn push.
-Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
+Bộ cài Claude Code dùng chung cho nhiều project, gồm ba phần:
 
-## Thêm vào một project
+- **Quy tắc làm việc:** review theo độ lớn diff, làm trên nhánh riêng, không tự deploy hay xoá dữ liệu.
+- **Cổng chặn push:** Claude không `git push` hoặc `gh pr create` được nếu commit chưa được đánh dấu đã review.
+- **Plugin:** superpowers, ponytail, caveman, Trail of Bits, code-review, pr-review-toolkit, playwright,
+  claude-mem. Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
 
-    git clone https://github.com/tuongbeo/devsetup
-    python3 devsetup/install.py /đường/dẫn/project
+## Chọn cách cài
 
-Commit thư mục `.claude/` của project. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục,
-cài plugin khi được hỏi. Nếu không được hỏi:
+| Bạn cần | Cách cài | Có gì |
+|---|---|---|
+| Đủ plugin cho một project (máy local và cloud) | [Cách A](#cách-a-đủ-plugin-cho-một-project) | Quy tắc, cổng chặn, mọi plugin |
+| Bản gọn cho một repo, không cần marketplace | [Cách B](#cách-b-bản-gọn-cho-một-repo) | Quy tắc, cổng chặn |
+| Bản gọn cho mọi repo trên cloud | [Cách C](#cách-c-bản-gọn-cho-mọi-repo-trên-cloud) | Quy tắc, cổng chặn |
 
-    claude plugin marketplace add tuongbeo/devsetup
-    claude plugin install kit@devsetup --scope project
+Chỉ chọn **một** cách cho mỗi repo. Dùng chồng Cách C với A hoặc B thì quy tắc và cổng chặn bị cài hai lần.
 
-(lặp lại lệnh install cho các plugin còn lại trong `enabledPlugins`).
+## Yêu cầu
 
-## Prompt cho AI agent
+- `git`, `python3`.
+- Cách A cần thêm `claude` CLI và `node` (hook của ponytail, caveman và playwright).
+- `semgrep` nếu dùng `static-analysis:semgrep`.
+
+## Cài đặt
+
+### Cách A: đủ plugin cho một project
+
+```bash
+git clone https://github.com/tuongbeo/devsetup
+```
+
+```bash
+python3 devsetup/install.py /đường/dẫn/project
+```
+
+1. Xem lại các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` mà installer in ra.
+2. Commit thư mục `.claude/` của project.
+3. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục, cài plugin khi được hỏi.
+
+Nếu không được hỏi:
+
+```bash
+claude plugin marketplace add tuongbeo/devsetup
+```
+
+```bash
+claude plugin install kit@devsetup --scope project
+```
+
+Lặp lại lệnh `install` cho các plugin còn lại đang bật trong `enabledPlugins`.
+
+Trên cloud (claude.ai/code), hook `.claude/hooks/session-start.sh` tự cài mọi plugin đang bật khi mở session.
+
+Installer giữ nguyên các mục khác trong `.claude/settings.json`. Nó đặt `false` cho bản cùng tên từ marketplace
+gốc để hook không chạy hai lần. Nếu bạn dùng fork hoặc bản local của kit, truyền `--repo owner/tên` hoặc
+`--path /đường/dẫn/kit`.
+
+### Cách B: bản gọn cho một repo
+
+```bash
+python3 devsetup/install.py /đường/dẫn/project --cloud
+```
+
+Commit thư mục `.claude/`. Installer chép `rules/devsetup.md`, `hooks/review-gate.py` và thêm hook vào
+`settings.json`. Quy tắc gồm cả ponytail và caveman rút gọn.
+
+### Cách C: bản gọn cho mọi repo trên cloud
+
+Dán nội dung [`setup-cloud.sh`](setup-cloud.sh) vào ô *Setup script* của cloud environment.
+Network access phải cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
+
+Cloud lưu lại máy đã setup. Muốn cài lại ngay (tải lỗi, kit mới) thì sửa script một chút và lưu.
+
+### Nhờ AI agent cài (Cách A hoặc B)
 
 Mở agent tại repo cần cài rồi dán:
 
@@ -49,47 +105,101 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
 
 Sau đó merge PR và mở session mới để plugin được nạp.
 
-**Đang dùng bản tên `dev-kit`**, làm đúng thứ tự:
+### Kiểm tra đã cài xong
 
-1. Chạy lại `install.py` trên **từng** repo rồi commit (repo bản `--cloud` thì thêm `--cloud`). Repo plugin chưa chạy
-   thì cloud session mới sẽ cài lỗi và mất cổng chặn push.
+- Mở session mới và yêu cầu Claude push một commit chưa review: lệnh phải bị từ chối.
+- Cách A: `claude plugin list` phải có `kit@devsetup`. Trên cloud, hook in `devsetup: đã cài đủ plugin`.
+
+## Sử dụng hiệu quả
+
+### Gọi skill (cần plugin superpowers)
+
+Claude **không tự** bắt đầu skill superpowers, bạn phải gõ lệnh. Các skill sau tự nối tiếp.
+
+| Việc | Gõ |
+|---|---|
+| Feature mới | `/superpowers:brainstorming` |
+| Bugfix | `/superpowers:systematic-debugging` |
+| Hotfix | Không cần skill: nói rõ là hotfix. Claude sửa nhỏ nhất, kèm test tái hiện, chờ bạn đồng ý mới deploy |
+
+Skill review bên dưới Claude được tự chạy. Skill khác của Trail of Bits và plugin: Claude đề xuất rồi chờ bạn.
+
+Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill nào chưa cài thì Claude dùng
+`code-review` có sẵn và ghi rõ đã bỏ qua gì.
+
+### Review trước khi push
+
+| Thay đổi | Claude chạy |
+|---|---|
+| Chỉ tài liệu | Đọc lại diff |
+| Dưới 50 dòng code, không nhạy cảm | `ponytail:ponytail-review`, `code-review` |
+| Từ 50 dòng, hoặc nhạy cảm | Thêm `/pr-review-toolkit:review-pr` |
+| Sắp tạo hoặc cập nhật PR (trừ diff chỉ tài liệu) | Thêm `differential-review`, `/insecure-defaults:audit` |
+| Thiết kế API hoặc cấu hình mới | Thêm `sharp-edges` |
+| Đổi dependency | Thêm `supply-chain-risk-auditor` |
+
+*Nhạy cảm:* auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.
+Bản đầy đủ: [`plugins/kit/rules.md`](plugins/kit/rules.md).
+
+Review xong, Claude đánh dấu `HEAD` bằng `review-gate.py mark` rồi mới push. Commit thêm thì phải đánh dấu lại.
+
+### Khi bị cổng chặn từ chối
+
+| Thông báo | Cách xử lý |
+|---|---|
+| `... chưa được review` | Cho Claude review, rồi chạy lệnh `mark` ghi trong thông báo. `mark` yêu cầu không còn thay đổi chưa commit |
+| `Chạy lệnh push thành một lệnh riêng` | Không ghép push với commit, test hay `$(...)`. Dùng `git -C <đường dẫn> push ...` |
+| `Cổng chặn không cho ...` | Push ép, xoá nhánh, `--all`, `--tags` bị cấm. Cần thật thì bạn tự gõ lệnh |
+
+### Chỉnh mức trả lời và viết code (Cách A)
+
+- ponytail: `/ponytail lite|full|ultra`, tắt bằng `stop ponytail`.
+- caveman: `/caveman`, tắt bằng `stop caveman`.
+- Mặc định của project nằm ở `env` trong `.claude/settings.json`.
+
+## Cập nhật và gỡ
+
+| Việc | Cách làm |
+|---|---|
+| Cập nhật plugin (Cách A, máy local) | `claude plugin marketplace update devsetup`, rồi `claude plugin update <tên>@devsetup` |
+| Lấy kit mới (Cách A, B) | `git pull` trong thư mục devsetup, chạy lại `install.py` như lúc cài, commit |
+| Lấy kit mới (Cách C) | Sửa nhẹ Setup script và lưu |
+| Gỡ Cách A | Bỏ các mục `devsetup` trong `.claude/settings.json`, hook `SessionStart` và `.claude/hooks/session-start.sh` |
+| Gỡ Cách B | Bỏ hook `PreToolUse` trong `.claude/settings.json`, xoá `.claude/rules/devsetup.md` và `.claude/hooks/review-gate.py` |
+| Gỡ Cách C | Xoá nội dung Setup script |
+
+### Đang dùng bản tên `dev-kit`
+
+Làm đúng thứ tự:
+
+1. Chạy lại `install.py` trên **từng** repo rồi commit (repo dùng Cách B thì thêm `--cloud`). Repo dùng Cách A
+   chưa chạy thì cloud session mới sẽ cài lỗi và mất cổng chặn push.
 2. Máy local, sau khi mọi repo đã chuyển: `claude plugin marketplace remove dev-kit`, rồi `add` lại và cài.
    Lệnh `remove` xoá luôn các mục `dev-kit` trong settings của project đang đứng, nên không chạy trước bước 1.
 
-## Tự chạy trên cloud session (claude.ai/code)
-
-Cloud không tự thêm marketplace khai báo trong repo, nên dùng các cách dưới đây:
-
-1. **Mọi repo:** dán nội dung `setup-cloud.sh` vào ô *Setup script* của cloud environment.
-   Network access cần cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
-   Cloud lưu lại máy đã setup: muốn cài lại ngay (tải lỗi, kit mới) thì sửa script một chút và lưu.
-2. **Một repo:** `python3 devsetup/install.py /đường/dẫn/project --cloud`, rồi commit thư mục `.claude/`.
-
-Cả hai chỉ cài quy tắc (gồm ponytail và caveman rút gọn), cổng chặn.
-
-Luồng làm việc: gõ `/superpowers:brainstorming` (feature) hoặc `/superpowers:systematic-debugging` (bugfix),
-các skill sau tự nối tiếp. Lệnh này cần plugin `superpowers`.
-Plugin review (superpowers, Trail of Bits...) thêm tại https://claude.ai/customize/plugins.
-
-Muốn cài đủ plugin thay vì bản rút gọn: chạy `install.py` không kèm `--cloud`. Lệnh này chép
-`.claude/hooks/session-start.sh`, hook chạy khi mở cloud session và cài mọi plugin đang bật trong
-`.claude/settings.json`. Đừng dùng chung với `setup-cloud.sh`, vì rules và cổng chặn sẽ bị cài hai lần.
-
-## Yêu cầu
-
-`git`, `python3`, `node` (hook của ponytail và caveman). Semgrep nếu dùng `static-analysis:semgrep`.
-
 ## Giới hạn
 
-- Cổng chặn chỉ xem lệnh Claude chạy qua Bash. **Không chặn** tool MCP của GitHub, script chứa lệnh push,
-  git alias, hay lệnh bạn tự gõ. Push ép, xoá nhánh, `--all`/`--tags` và lệnh push phức tạp bị từ chối; chạy dạng `git -C <đường dẫn> push ...`.
-- Chạy test cổng chặn: `python3 tests/test_review_gate.py` (cài đặt: `tests/test_install.py`).
-- `claude-mem` lưu dữ liệu trong container, nên mất khi container cloud bị thu hồi. Ở session mới, hook khởi động của nó có thể báo lỗi ENOENT một lần.
-- `playwright` chạy `npx @playwright/mcp@latest`, phần này không được ghim theo `sha`.
+- Cổng chặn là lời nhắc, **không phải ranh giới bảo mật**. Nó chỉ xem lệnh Claude chạy qua Bash, **không chặn**
+  tool MCP của GitHub, `gh api`, script chứa lệnh push, git alias, hay lệnh bạn tự gõ.
+- Kit `devsetup` (quy tắc, cổng chặn) và `setup-cloud.sh` lấy từ nhánh mặc định, không ghim theo commit.
+  Ai sửa được repo này thì sửa được hook chạy trên máy bạn.
+- `playwright` chạy `npx @playwright/mcp@latest`, phần này cũng không được ghim.
+- `claude-mem` lưu dữ liệu trong container, nên mất khi container cloud bị thu hồi. Ở session mới, hook khởi động
+  của nó có thể báo lỗi ENOENT một lần.
 - Ledger của ponytail mặc định bật (ghi CSV tại máy). Tắt bằng `/plugin configure ponytail@devsetup`.
-- Gỡ khỏi project: bỏ các mục `devsetup` trong `.claude/settings.json`.
 
-## Cập nhật plugin
+## Phát triển kit
 
-Xem diff upstream, sửa `sha` trong `.claude-plugin/marketplace.json`, commit, rồi trên máy dùng chạy
-`claude plugin marketplace update devsetup` và `claude plugin update <tên>@devsetup`.
+```bash
+python3 tests/test_review_gate.py
+```
+
+```bash
+python3 tests/test_install.py
+```
+
+Nâng phiên bản plugin: xem diff upstream, sửa `sha` trong `.claude-plugin/marketplace.json`, commit.
+
+## License
+
+Xem [`LICENSE`](LICENSE).
