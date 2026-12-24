@@ -47,6 +47,8 @@ HARMLESS = [
     'echo "git push"', "git commit -m 'push button'", "git log --grep=push", "git push --dry-run",
     "cat > R.md <<'EOF'\ngit push\nEOF", "# git push\nls", "gh pr view 1",
 ]
+# ghi file script có chứa lệnh push thì không phải push
+HARMLESS += ["cat > deploy.sh <<'EOF'\ngit push origin main\nEOF", "cat > a/x.sh <<'EOF'\ngh pr create\nEOF"]
 # sau khi review main
 REVIEWED_OK = ["git push", "git push origin main", "git push 2>&1 | tail", "gh pr create --head main",
                "git status && git push", f"cd {repo} && git push -u origin HEAD",
@@ -92,6 +94,9 @@ os.chdir(repo)
 gate.mark()
 expect(REVIEWED_OK, False)
 expect(REVIEWED_DENY, True)
+expect([r'''gh pr create --body "fix \`foo\` costs \$(x)"''', "GIT_TERMINAL_PROMPT=0 git push origin main"], False)
+expect([r'''gh pr create --body "a \\$(git commit -m x)"''', "/bin/bash <<'EOF'\ngit push -f\nEOF",
+        "sudo bash <<'EOF'\ngit push -f\nEOF", "GIT_CONFIG_GLOBAL=/x git push"], True)
 pathlib.Path(repo, "f").write_text("a")
 git("add", "f")
 try:
