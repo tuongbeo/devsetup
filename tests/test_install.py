@@ -28,6 +28,8 @@ def hook(claude_dir, command, **extra):
 
 
 run("git", "init", "-q", str(project), check=True)
+(project / ".claude").mkdir()
+(project / ".claude" / "settings.json").write_text('{"permissions": {"allow": ["X"]}}')
 (project / ".claude" / "rules").mkdir(parents=True)
 (project / ".claude" / "rules" / "dev-kit.md").write_text("cũ\n")
 for _ in range(2):
@@ -37,6 +39,10 @@ assert (home / ".claude" / "CLAUDE.md").read_text() == "- ghi chú riêng\n"
 for claude_dir, extra in [(home / ".claude", {}), (project / ".claude", {"CLAUDE_PROJECT_DIR": str(project)})]:
     assert "__GATE__" not in (claude_dir / "rules" / "devsetup.md").read_text()
     assert "deny" in hook(claude_dir, "git push", **extra).stdout
+assert json.loads((project / ".claude" / "settings.json").read_text())["permissions"] == {"allow": ["X"]}
+# repo bản --cloud chạy chế độ mặc định sẽ nạp rules và cổng chặn hai lần
+r = run("python3", str(KIT / "install.py"), str(project), "--repo", "o/r")
+assert r.returncode != 0 and "--cloud" in r.stderr, r.stderr
 assert not (project / ".claude" / "skills").exists()
 assert "dev-flow" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
 assert "CLAUDE_PROJECT_DIR" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
@@ -51,7 +57,8 @@ old = tmp / "old"
 (old / ".claude").mkdir(parents=True)
 (old / ".claude" / "settings.json").write_text(json.dumps({
     "extraKnownMarketplaces": {"dev-kit": {"source": {"source": "github", "repo": "o/r"}}},
-    "enabledPlugins": {"kit@dev-kit": True, "playwright@dev-kit": False}}))
+    "enabledPlugins": {"kit@dev-kit": True, "playwright@dev-kit": False, "playwright@devsetup": True,
+                       "context7@dev-kit": True}}))
 for _ in range(2):
     assert run("python3", str(KIT / "install.py"), str(old), "--repo", "o/r").returncode == 0
 text = (old / ".claude" / "settings.json").read_text()
@@ -61,4 +68,20 @@ assert list(new["extraKnownMarketplaces"]) == ["devsetup"]
 assert new["enabledPlugins"]["kit@devsetup"] is True
 assert new["enabledPlugins"]["playwright@devsetup"] is False
 assert len(new["hooks"]["SessionStart"]) == 1
+assert "context7@devsetup" not in new["enabledPlugins"]
+assert new["enabledPlugins"]["superpowers@claude-plugins-official"] is False
+copied = old / ".claude" / "hooks" / "session-start.sh"
+assert copied.read_bytes() == (KIT / ".claude" / "hooks" / "session-start.sh").read_bytes()
+assert os.access(copied, os.X_OK)
+
+# hook khởi động chỉ cài plugin đang bật
+stub, log = tmp / "bin", tmp / "claude.log"
+stub.mkdir()
+(stub / "claude").write_text(f'#!/bin/sh\necho "$@" >> "{log}"\n')
+(stub / "claude").chmod(0o755)
+r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUDE_CODE_REMOTE": "true",
+                                  "CLAUDE_PROJECT_DIR": str(old)})
+calls = log.read_text()
+assert "marketplace add o/r" in calls and "install kit@devsetup" in calls, calls + r.stdout
+assert "playwright@devsetup" not in calls, calls
 print("install: đúng")

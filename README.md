@@ -31,24 +31,30 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
    d=$(mktemp -d)
    git clone --depth 1 https://github.com/tuongbeo/devsetup "$d/devsetup"
    python3 "$d/devsetup/install.py" "$PWD"
-   Installer in ra dòng "Đổi ...: True -> False" thì liệt kê lại cho tôi.
+   Installer báo "bản chép thẳng" thì chạy lại với --cloud. Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
 5. Kiểm tra:
    - .claude/settings.json là JSON hợp lệ, có marketplace devsetup và hook SessionStart.
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
    - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh` không in gì. Nếu có in, sửa .gitignore vừa đủ để hai file được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
+   claude plugin marketplace list | grep -q dev-kit && claude plugin marketplace remove dev-kit
    claude plugin marketplace add tuongbeo/devsetup
+   claude plugin marketplace list   # không thấy devsetup thì dừng và báo
    python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done
    claude plugin list
    Nếu là cloud session thì bỏ qua: hook sẽ tự cài khi mở session mới.
-7. Chỉ commit các file trong .claude/ (và .gitignore nếu đã sửa). Tôi đồng ý cho push nhánh này và tạo draft PR. Không merge, không push vào nhánh mặc định.
+7. Chỉ `git add` đúng các file installer đã ghi (và .gitignore nếu đã sửa), không add cả thư mục .claude/ hay settings.local.json. Tôi đồng ý cho push nhánh này và tạo draft PR. Không merge, không push vào nhánh mặc định.
 8. Báo cáo: file đã thay đổi, plugin cài lỗi, link PR, việc tôi còn phải làm.
 ```
 
 Sau đó merge PR và mở session mới để plugin được nạp.
 
-**Đang dùng bản tên `dev-kit`:** chạy lại `install.py` trên từng repo rồi commit, nếu không cloud session mới sẽ cài lỗi
-và mất cổng chặn push. Máy local chạy thêm `claude plugin marketplace remove dev-kit` trước khi cài lại.
+**Đang dùng bản tên `dev-kit`**, làm đúng thứ tự:
+
+1. Chạy lại `install.py` trên **từng** repo rồi commit (repo bản `--cloud` thì thêm `--cloud`). Repo plugin chưa chạy
+   thì cloud session mới sẽ cài lỗi và mất cổng chặn push.
+2. Máy local, sau khi mọi repo đã chuyển: `claude plugin marketplace remove dev-kit`, rồi `add` lại và cài.
+   Lệnh `remove` xoá luôn các mục `dev-kit` trong settings của project đang đứng, nên không chạy trước bước 1.
 
 ## Tự chạy trên cloud session (claude.ai/code)
 
