@@ -107,7 +107,8 @@ Sau đó merge PR và mở session mới để plugin được nạp.
 
 ### Kiểm tra đã cài xong
 
-- Mở session mới và yêu cầu Claude push một commit chưa review: lệnh phải bị từ chối.
+- Mở session mới, tạo một commit trên **nhánh thử** rồi yêu cầu Claude push mà không review: lệnh phải bị từ chối.
+  Nếu cổng chặn chưa cài, nhánh thử sẽ lên remote thật; khi đó xoá nhánh và cài lại.
 - Cách A: `claude plugin list` phải có `kit@devsetup`. Trên cloud, hook in `devsetup: đã cài đủ plugin`.
 
 ## Sử dụng hiệu quả
@@ -164,7 +165,7 @@ Review xong, Claude đánh dấu `HEAD` bằng `review-gate.py mark` rồi mới
 | Cập nhật plugin (Cách A, máy local) | `claude plugin marketplace update devsetup`, rồi `claude plugin update <tên>@devsetup` |
 | Lấy kit mới (Cách A, B) | `git pull` trong thư mục devsetup, chạy lại `install.py` như lúc cài, commit |
 | Lấy kit mới (Cách C) | Sửa nhẹ Setup script và lưu |
-| Gỡ Cách A | Bỏ các mục `devsetup` trong `.claude/settings.json`, hook `SessionStart` và `.claude/hooks/session-start.sh` |
+| Gỡ Cách A | Trong `.claude/settings.json` bỏ các mục `devsetup`, hook `SessionStart` và các dòng `false` installer đã thêm; xoá `.claude/hooks/session-start.sh` |
 | Gỡ Cách B | Bỏ hook `PreToolUse` trong `.claude/settings.json`, xoá `.claude/rules/devsetup.md` và `.claude/hooks/review-gate.py` |
 | Gỡ Cách C | Xoá nội dung Setup script |
 
