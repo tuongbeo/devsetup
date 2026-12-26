@@ -2,6 +2,7 @@
 """Thêm devsetup vào một project: ghi .claude/settings.json, giữ nguyên các mục khác.
 
 Dùng: python3 install.py <thư-mục-project> [--repo owner/tên | --path /đường/dẫn/kit]
+      python3 install.py <thư-mục-project> --ui web,ios,android   (thêm bộ thiết kế giao diện)
       python3 install.py <thư-mục-project> --cloud   (chép thẳng vào project, chạy được trên cloud)
       python3 install.py --user                      (cài vào ~/.claude, dùng cho setup script)
 """
@@ -17,7 +18,11 @@ UPSTREAM = {
     "ponytail": ["ponytail"],
     "caveman": ["caveman"],
     "claude-mem": ["thedotmack"],
+    "impeccable": ["impeccable"],
+    "emil": ["emilkowalski"],
+    "ui-ux-pro-max": ["ui-ux-pro-max-skill"],
 }
+UI_PLATFORMS = ("web", "ios", "android")
 HOOK = ".claude/hooks/session-start.sh"
 OLD_NAME = "dev-kit"
 
@@ -75,7 +80,13 @@ def main():
     g.add_argument("--path")
     g.add_argument("--cloud", action="store_true")
     g.add_argument("--user", action="store_true")
+    ap.add_argument("--ui", metavar="web,ios,android", help="sản phẩm có giao diện trên các platform này")
     a = ap.parse_args()
+    platforms = [x.strip() for x in a.ui.split(",") if x.strip()] if a.ui is not None else []
+    if a.ui is not None and (not platforms or set(platforms) - set(UI_PLATFORMS)):
+        ap.error(f"--ui nhận {','.join(UI_PLATFORMS)}, không nhận {a.ui!r}")
+    if a.ui is not None and (a.cloud or a.user):
+        ap.error("--ui cần plugin, không dùng chung với --cloud hoặc --user")
     if a.user:
         if a.project:
             ap.error("--user không nhận thư mục project")
@@ -121,11 +132,14 @@ def main():
             print(f"CẢNH BÁO: {extra} còn mục @{OLD_NAME}, sửa tay")
     before = dict(enabled)
     for p in market["plugins"]:
+        if p.get("category") == "ui" and not platforms:
+            continue
         enabled.setdefault(f"{p['name']}@{name}", True)
         # tắt bản cài từ marketplace gốc (nếu có) để hook không chạy hai lần
-        if p["name"] != "kit":
-            origins = set(UPSTREAM.get(p["name"]) or [
-                "claude-plugins-official" if "claude-plugins-official" in p["source"]["url"] else "trailofbits"])
+        if isinstance(p["source"], dict):  # plugin của kit không có bản gốc
+            url = p["source"]["url"]
+            origins = set(UPSTREAM.get(p["name"], []))
+            origins |= {m for m in ("claude-plugins-official", "trailofbits") if m in url}
             origins |= {k.split("@", 1)[1] for k in before if k.startswith(p["name"] + "@")} - {name}
             for origin in sorted(origins):
                 enabled[f"{p['name']}@{origin}"] = False
@@ -137,6 +151,12 @@ def main():
         "CAVEMAN_SUBAGENT_MATCHER": "^(general-purpose|claude)$",
     }.items():
         env.setdefault(key, value)
+    if platforms:
+        # chạy lại với platform khác thì cộng thêm
+        chosen = set(platforms) | set(env.get("DEVSETUP_UI", "").split(","))
+        env["DEVSETUP_UI"] = ",".join(p for p in UI_PLATFORMS if p in chosen)
+        env.setdefault("IMPECCABLE_NO_UPDATE_CHECK", "1")
+        env.setdefault("DO_NOT_TRACK", "1")
     command = f'bash "$CLAUDE_PROJECT_DIR/{HOOK}"'
     starts = settings.setdefault("hooks", {}).setdefault("SessionStart", [])
     if not any(h.get("command") == command for group in starts for h in group.get("hooks", [])):

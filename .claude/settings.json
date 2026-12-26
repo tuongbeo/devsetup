@@ -32,8 +32,6 @@
     "code-review@claude-plugins-official": false,
     "pr-review-toolkit@devsetup": true,
     "pr-review-toolkit@claude-plugins-official": false,
-    "playwright@devsetup": true,
-    "playwright@claude-plugins-official": false,
     "claude-mem@devsetup": true,
     "claude-mem@thedotmack": false
   },

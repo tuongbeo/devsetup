@@ -84,4 +84,40 @@ r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUD
 calls = log.read_text()
 assert "marketplace add o/r" in calls and "install kit@devsetup" in calls, calls + r.stdout
 assert "playwright@devsetup" not in calls, calls
+# profile: mặc định không có plugin ui, --ui thì cộng thêm
+def install(target, *args):
+    return run("python3", str(KIT / "install.py"), str(target), "--repo", "o/r", *args)
+
+
+app = tmp / "app"
+app.mkdir()
+ui = {p["name"] for p in json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]
+      if p.get("category") == "ui"}
+
+
+def read():
+    return json.loads((app / ".claude" / "settings.json").read_text())
+
+
+assert install(app).returncode == 0
+assert not [k for k in read()["enabledPlugins"] if k.split("@")[0] in ui]
+assert "DEVSETUP_UI" not in read()["env"]
+assert read() == {**json.loads((KIT / ".claude" / "settings.json").read_text()),
+                  "extraKnownMarketplaces": read()["extraKnownMarketplaces"]}
+assert install(app, "--ui", "ios").returncode == 0
+assert install(app, "--ui", "web").returncode == 0
+assert all(read()["enabledPlugins"][f"{n}@devsetup"] for n in ui)
+assert read()["env"]["DEVSETUP_UI"] == "web,ios"
+assert read()["env"]["DO_NOT_TRACK"] == "1"
+assert install(app).returncode == 0 and read()["env"]["DEVSETUP_UI"] == "web,ios"
+for bad in (["--ui", "macos"], ["--ui", ""], ["--ui", "web", "--cloud"]):
+    assert run("python3", str(KIT / "install.py"), str(app), *bad).returncode != 0, bad
+
+# hook của kit-ui chỉ in rules của platform đã khai
+kit_ui = KIT / "plugins" / "kit-ui"
+start = json.loads((kit_ui / "hooks" / "hooks.json").read_text())["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+r = run("bash", "-c", start, env={**env, "CLAUDE_PLUGIN_ROOT": str(kit_ui), "DEVSETUP_UI": "web,android"})
+assert r.returncode == 0, r.stderr
+assert "Quy trình giao diện" in r.stdout and "## Web" in r.stdout and "## Android" in r.stdout
+assert "## iOS" not in r.stdout
 print("install: đúng")

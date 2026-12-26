@@ -8,6 +8,9 @@ Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `super
 - Skill hoặc agent khác của Trail of Bits và các plugin: đề xuất một câu rồi chờ tôi đồng ý.
 - ponytail và TDD của superpowers lệch nhau về test thì theo TDD.
 
+## Giao diện
+- Task làm giao diện mà context không có mục "Quy trình giao diện": dừng, đề nghị chạy `install.py <project> --ui web,ios,android` (chọn platform cần), rồi mở session mới.
+
 ## An toàn
 - Làm trên nhánh riêng, không commit thẳng vào nhánh mặc định.
 - Repo có thể đang chạy production: không restart, deploy, migrate hay xoá dữ liệu khi chưa được tôi đồng ý.
