@@ -40,14 +40,15 @@ def vendor(claude_dir, script_dir, rules_dir):
     """
     plugin = ROOT / "plugins" / "devsetup"
     gate = f"{script_dir}/hooks/review-gate.py"
-    rules = (plugin / "rules.md").read_text().replace("__GATE__", f"{rules_dir}/hooks/review-gate.py")
-    # bản chép thẳng không có profile giao diện và skill release nên bỏ hai mục này
-    rules = re.sub(r"## (Giao diện|Release)\n.*?(?=\n## )\n", "", rules, flags=re.S)
+    rules = (plugin / "rules.md").read_text(encoding="utf-8").replace("__GATE__", f"{rules_dir}/hooks/review-gate.py")
+    # bản chép thẳng không có profile giao diện và skill build, release nên bỏ các mục này
+    rules = re.sub(r"## (Giao diện|Release|Khi tôi chạy `/devsetup:build`)\n.*?(?=\n## )\n", "", rules, flags=re.S)
+    rules = re.sub(r" Ngoại lệ: các skill mà mục \"Quy trình giao diện\".*", "", rules)
     rules += "\nSkill nào ở bảng trên chưa cài thì dùng `code-review` có sẵn và ghi rõ đã bỏ qua gì.\n\n"
-    rules += (plugin / "rules-background.md").read_text()
+    rules += (plugin / "rules-background.md").read_text(encoding="utf-8")
 
     settings_file = claude_dir / "settings.json"
-    settings = json.loads(settings_file.read_text()) if settings_file.exists() else {}
+    settings = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
     # thiếu file (bị gitignore, đổi nhánh) thì bỏ qua: python thoát mã 2 sẽ chặn mọi lệnh Bash
     command = f'[ ! -f "{gate}" ] || python3 -I "{gate}"'
     hooks = settings.setdefault("hooks", {}).setdefault("PreToolUse", [])
@@ -56,12 +57,12 @@ def vendor(claude_dir, script_dir, rules_dir):
 
     written = [
         (claude_dir / "rules" / "devsetup.md", rules),
-        (claude_dir / "hooks" / "review-gate.py", (plugin / "hooks" / "review-gate.py").read_text()),
+        (claude_dir / "hooks" / "review-gate.py", (plugin / "hooks" / "review-gate.py").read_text(encoding="utf-8")),
         (settings_file, json.dumps(settings, indent=2, ensure_ascii=False) + "\n"),
     ]
     for target, text in written:
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
+        target.write_text(text, encoding="utf-8")
     print(f"Đã ghi vào {claude_dir}")
     ignored = subprocess.run(["git", "-C", str(claude_dir), "check-ignore", *[str(t) for t, _ in written]],
                              capture_output=True, text=True).stdout.strip()
@@ -115,6 +116,10 @@ def main():
     markets = settings.setdefault("extraKnownMarketplaces", {})
     markets[name] = {"source": source}
     enabled = settings.setdefault("enabledPlugins", {})
+    for old, new in market.get("renames", {}).items():
+        if f"{old}@{name}" in enabled:
+            enabled[f"{new}@{name}"] = enabled.pop(f"{old}@{name}")
+            print(f"Đổi tên {old}@{name} -> {new}@{name}")
     before = dict(enabled)
     ui_on = platforms or settings.get("env", {}).get("DEVSETUP_UI")  # cập nhật không cần lặp --ui
     for p in market["plugins"]:

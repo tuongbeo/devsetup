@@ -49,6 +49,8 @@ HARMLESS = [
 ]
 # ghi file script có chứa lệnh push thì không phải push
 HARMLESS += ["cat > deploy.sh <<'EOF'\ngit push origin main\nEOF", "cat > a/x.sh <<'EOF'\ngh pr create\nEOF"]
+# heredoc tên có "-" hoặc "." vẫn chỉ là ghi file
+HARMLESS += ["cat > x.md <<'END-OF-DOC'\nrun git push\nEND-OF-DOC", "cat > x.md <<EOF.1\ngit push\nEOF.1"]
 # sau khi review main
 REVIEWED_OK = ["git push", "git push origin main", "git push 2>&1 | tail", "gh pr create --head main",
                "git status && git push", f"cd {repo} && git push -u origin HEAD",
@@ -77,7 +79,9 @@ REVIEWED_DENY = ["git push origin other", "git push --all", "gh pr create --head
                  "git log -1 > .git/claude-reviewed && git push origin other",
                  "cat <<EOF\n$(git commit -m x)\nEOF\ngit push", "echo a && cd . && git push",
                  "git push {--force,origin} main", "git push $F",
-                 'gh pr create --body "$(git commit -m x)"']
+                 'gh pr create --body "$(git commit -m x)"',
+                 "git --git-dir=/x/.git push", "git --work-tree=/x push",
+                 "git push -qo -n origin other", "git push -uo -n origin other"]
 
 fails = []
 

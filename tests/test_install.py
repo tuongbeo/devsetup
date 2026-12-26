@@ -80,6 +80,35 @@ r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUD
 calls = log.read_text()
 assert "marketplace add o/r" in calls and "install devsetup@devsetup" in calls, calls + r.stdout
 assert "playwright@devsetup" not in calls, calls
+# marketplace đã có sẵn trên máy phải được làm mới, plugin đã cài phải được nâng version
+assert calls.index("marketplace update devsetup") < calls.index("install devsetup@devsetup"), calls
+assert "plugin update devsetup@devsetup --scope user" in calls, calls
+# marketplace kiểu khác (git, url, npm) không làm hook dừng
+s = json.loads((old / ".claude" / "settings.json").read_text())
+s["extraKnownMarketplaces"]["khac"] = {"source": {"source": "git", "url": "https://example.com/x.git"}}
+(old / ".claude" / "settings.json").write_text(json.dumps(s))
+log.unlink()
+r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUDE_CODE_REMOTE": "true",
+                                  "CLAUDE_PROJECT_DIR": str(old)})
+assert "install devsetup@devsetup" in log.read_text(), r.stdout
+# tên plugin cũ được Claude Code tự chuyển sang tên mới
+assert json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["renames"] == {
+    "kit": "devsetup", "kit-ui": "devsetup-ui"}
+
+
+# project cài từ thời tên cũ: chạy lại installer thì chuyển tên, giữ trạng thái tắt
+renamed = tmp / "renamed"
+(renamed / ".claude").mkdir(parents=True)
+(renamed / ".claude" / "settings.json").write_text(json.dumps(
+    {"enabledPlugins": {"kit@devsetup": False, "kit-ui@devsetup": True}}))
+r = run("python3", str(ROOT / "install.py"), str(renamed), "--repo", "o/r", "--ui", "web")
+assert r.returncode == 0, r.stderr
+keys = json.loads((renamed / ".claude" / "settings.json").read_text())["enabledPlugins"]
+assert not [k for k in keys if k.startswith("kit")], keys
+assert keys["devsetup@devsetup"] is False and keys["devsetup-ui@devsetup"] is True, keys
+assert "Đổi tên kit@devsetup -> devsetup@devsetup" in r.stdout, r.stdout
+
+
 # profile: mặc định không có plugin ui, --ui thì cộng thêm
 def install(target, *args):
     return run("python3", str(ROOT / "install.py"), str(target), "--repo", "o/r", *args)
@@ -119,6 +148,10 @@ assert install(app, "--ui", "web").returncode == 0 and read()["enabledPlugins"][
 assert "## Giao diện" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
 assert "## An toàn" in (project / ".claude" / "rules" / "devsetup.md").read_text()
 assert "## Release" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
+# bản chép thẳng không có skill build và quy trình giao diện
+for claude_dir in (home / ".claude", project / ".claude"):
+    text = (claude_dir / "rules" / "devsetup.md").read_text()
+    assert "/devsetup:build" not in text and "Quy trình giao diện" not in text, claude_dir
 for bad in (["--ui", "macos"], ["--ui", ""], ["--ui", "web", "--cloud"]):
     assert run("python3", str(ROOT / "install.py"), str(app), *bad).returncode != 0, bad
 

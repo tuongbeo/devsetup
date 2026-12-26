@@ -44,7 +44,7 @@ Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt c
 | Repo đang có | Cách làm |
 |---|---|
 | Chưa có `.claude/settings.json` | Như [repo mới](../README.md#cài-nhanh), từ bước 2 |
-| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` trước khi merge |
+| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `CẢNH BÁO` trước khi merge |
 | Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
 | `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |
 
@@ -73,7 +73,7 @@ Sản phẩm có giao diện thì thêm `--ui`:
 python3 devsetup/install.py /đường/dẫn/project --ui web
 ```
 
-1. Xem lại các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` mà installer in ra.
+1. Xem lại các dòng `Đổi`, `CẢNH BÁO` mà installer in ra.
 2. Commit thư mục `.claude/` của project.
 3. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục, cài plugin khi được hỏi.
 
@@ -129,7 +129,7 @@ Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống
    Đọc $d/devsetup/plugins/devsetup/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
    Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui <platform> nếu sản phẩm có giao diện (web, ios, android):
    python3 "$d/devsetup/install.py" "$PWD"
-   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
+   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "CẢNH BÁO".
 5. Kiểm tra (bản --cloud: thay hai mục đầu bằng việc có đủ .claude/settings.json với hook PreToolUse, .claude/hooks/review-gate.py, .claude/rules/devsetup.md, rồi bỏ qua bước 6):
    - .claude/settings.json là JSON hợp lệ, có marketplace devsetup và hook SessionStart.
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.

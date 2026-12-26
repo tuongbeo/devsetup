@@ -61,7 +61,7 @@ def clean_heredocs(command):
                                  m.string[:m.start()])
         return m.group(0) if fed_to_shell else m.group(3)
 
-    return re.sub(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
+    return re.sub(r"<<-?[ \t]*(['\"]?)([\w.-]+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
 
 
 def tokens(command):
@@ -127,7 +127,7 @@ def has_push(command):
 
 def has_substitution(command):
     """$(...) hoặc backtick bash sẽ chạy: bỏ qua phần trong nháy đơn và heredoc có nháy."""
-    heredoc = r"<<-?[ \t]*(['\"])(\w+)\1[^\n]*\n(?:.*?\n)??[ \t]*\2"
+    heredoc = r"<<-?[ \t]*(['\"])([\w.-]+)\1[^\n]*\n(?:.*?\n)??[ \t]*\2"
     command = re.sub(r"\$\(cat " + heredoc + r"\n[ \t]*\)", "", command, flags=re.S)  # thân PR/commit
     command = re.sub(heredoc + r"(?=\n|$)", "", command, flags=re.S)
     command = re.sub(r"""("(?:\\.|[^"\\])*")|'[^']*'|(?<![^\s;&|()])#[^\n]*""", lambda m: m.group(1) or "", command)
@@ -186,9 +186,9 @@ def unsafe_push(opts, args):
 
 
 def is_dry_run(args):
-    """-n đứng sau -o là giá trị của -o, không phải dry-run."""
+    """-n đứng sau -o (kể cả gộp như -qo) là giá trị của -o, không phải dry-run."""
     return any((a == "--dry-run" or re.fullmatch(r"-[uvqn]*n[uvqn]*", a))
-               and (not i or args[i - 1] not in ("-o", "--push-option")) for i, a in enumerate(args))
+               and (not i or not re.fullmatch(r"-[uvqn]*o|--push-option", args[i - 1])) for i, a in enumerate(args))
 
 
 def pushed_refs(prog, args):
@@ -242,7 +242,7 @@ def check(command, cwd):
                 return ALONE
             continue
         kind, opts, args = found
-        if prog != kind or {"--git-dir", "--work-tree"} & set(opts):
+        if prog != kind or {"--git-dir", "--work-tree"} & {o.split("=")[0] for o in opts}:
             return ALONE
         if kind == "git":
             bad = unsafe_push(opts, args)
