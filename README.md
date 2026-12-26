@@ -4,7 +4,7 @@ Bộ cài Claude Code dùng chung cho nhiều project, gồm ba phần:
 
 - **Quy tắc làm việc:** review theo độ lớn diff, làm trên nhánh riêng, không tự deploy hay xoá dữ liệu.
 - **Cổng chặn push:** Claude không `git push` hoặc `gh pr create` được nếu commit chưa được đánh dấu đã review.
-- **Plugin:** superpowers, ponytail, caveman, Trail of Bits, code-review, pr-review-toolkit, playwright,
+- **Plugin:** superpowers, ponytail, caveman, Trail of Bits, code-review, pr-review-toolkit,
   claude-mem. Bộ thiết kế giao diện cài thêm theo [profile](#chọn-profile). Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
 
 ## Chọn profile
@@ -189,7 +189,7 @@ Claude **không tự** bắt đầu skill superpowers, bạn phải gõ lệnh. 
 | Bugfix | `/superpowers:systematic-debugging` |
 | Hotfix | Không cần skill: nói rõ là hotfix. Claude sửa nhỏ nhất, kèm test tái hiện, chờ bạn đồng ý mới deploy |
 
-Skill review bên dưới Claude được tự chạy. Skill khác của Trail of Bits và plugin: Claude đề xuất rồi chờ bạn.
+Skill review bên dưới Claude được tự chạy. Skill khác của Trail of Bits và plugin: Claude đề xuất rồi chờ bạn, trừ các skill giao diện trong profile `--ui`.
 
 Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill nào chưa cài thì Claude dùng
 `code-review` có sẵn và ghi rõ đã bỏ qua gì.
@@ -251,6 +251,10 @@ Làm đúng thứ tự:
 - Kit `devsetup` (quy tắc, cổng chặn) và `setup-cloud.sh` lấy từ nhánh mặc định, không ghim theo commit.
   Ai sửa được repo này thì sửa được hook chạy trên máy bạn.
 - `playwright` chạy `npx @playwright/mcp@latest`, phần này cũng không được ghim.
+- `impeccable` tải một engine dạng binary từ GitHub releases, rồi hook chạy nó sau mỗi lần sửa file. Bản tải
+  được đối chiếu checksum trong commit đã ghim, nhưng nội dung binary chưa được xem. Launcher cũng chạy
+  `~/.impeccable/bin/impeccable` hoặc `impeccable` trên PATH mà không kiểm hash; đặt `IMPECCABLE_BIN` nếu cần
+  chỉ định bản tin cậy.
 - `claude-mem` lưu dữ liệu trong container, nên mất khi container cloud bị thu hồi. Ở session mới, hook khởi động
   của nó có thể báo lỗi ENOENT một lần.
 - Ledger của ponytail mặc định bật (ghi CSV tại máy). Tắt bằng `/plugin configure ponytail@devsetup`.

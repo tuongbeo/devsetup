@@ -110,6 +110,18 @@ assert all(read()["enabledPlugins"][f"{n}@devsetup"] for n in ui)
 assert read()["env"]["DEVSETUP_UI"] == "web,ios"
 assert read()["env"]["DO_NOT_TRACK"] == "1"
 assert install(app).returncode == 0 and read()["env"]["DEVSETUP_UI"] == "web,ios"
+# tắt tay rồi cập nhật thì giữ tắt; gõ --ui thì bật lại; cập nhật không --ui vẫn thêm plugin ui mới
+s = read()
+s["enabledPlugins"]["emil@devsetup"] = False
+del s["enabledPlugins"]["ux-writing@devsetup"], s["enabledPlugins"]["impeccable@impeccable"]
+(app / ".claude" / "settings.json").write_text(json.dumps(s))
+assert install(app).returncode == 0
+assert read()["enabledPlugins"]["emil@devsetup"] is False
+assert read()["enabledPlugins"]["ux-writing@devsetup"] is True
+assert read()["enabledPlugins"]["impeccable@impeccable"] is False
+assert install(app, "--ui", "web").returncode == 0 and read()["enabledPlugins"]["emil@devsetup"] is True
+assert "## Giao diện" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
+assert "## An toàn" in (project / ".claude" / "rules" / "devsetup.md").read_text()
 for bad in (["--ui", "macos"], ["--ui", ""], ["--ui", "web", "--cloud"]):
     assert run("python3", str(KIT / "install.py"), str(app), *bad).returncode != 0, bad
 

@@ -42,6 +42,8 @@ def vendor(claude_dir, script_dir, rules_dir):
     plugin = KIT / "plugins" / "kit"
     gate = f"{script_dir}/hooks/review-gate.py"
     rules = (plugin / "rules.md").read_text().replace("__GATE__", f"{rules_dir}/hooks/review-gate.py")
+    # bản chép thẳng không cài được profile giao diện nên bỏ mục này
+    rules = re.sub(r"## Giao diện\n.*?(?=\n## )\n", "", rules, flags=re.S)
     rules += "\nSkill nào ở bảng trên chưa cài thì dùng `code-review` có sẵn và ghi rõ đã bỏ qua gì.\n\n"
     rules += (plugin / "rules-background.md").read_text()
 
@@ -131,10 +133,14 @@ def main():
         if extra.exists() and f"@{OLD_NAME}" in extra.read_text(encoding="utf-8", errors="replace"):
             print(f"CẢNH BÁO: {extra} còn mục @{OLD_NAME}, sửa tay")
     before = dict(enabled)
+    ui_on = platforms or settings.get("env", {}).get("DEVSETUP_UI")  # cập nhật không cần lặp --ui
     for p in market["plugins"]:
-        if p.get("category") == "ui" and not platforms:
+        if p.get("category") == "ui" and not ui_on:
             continue
-        enabled.setdefault(f"{p['name']}@{name}", True)
+        key = f"{p['name']}@{name}"
+        if p.get("category") == "ui" and platforms:
+            enabled[key] = True  # gõ --ui là muốn bật lại
+        enabled.setdefault(key, True)
         # tắt bản cài từ marketplace gốc (nếu có) để hook không chạy hai lần
         if isinstance(p["source"], dict):  # plugin của kit không có bản gốc
             url = p["source"]["url"]
