@@ -1,4 +1,4 @@
-# Khởi tạo hồ sơ dự án: Implementation Plan
+# Khởi tạo hồ sơ sản phẩm: Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,11 +8,14 @@
 
 **Tech Stack:** Markdown, Python 3 stdlib (test).
 
-**Spec:** `docs/superpowers/specs/2026-12-26-project-init-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-26-product-init-design.md`
 
 ## Global Constraints
 - Tài liệu và câu hỏi bằng tiếng Việt, giữ thuật ngữ; câu hỏi không dùng thuật ngữ kỹ thuật chưa giải thích.
 - File sinh ra đúng ba: `PRODUCT.md`, `docs/architecture.md`, `.claude/rules/project.md`. Không có `requirements.md`, `goal.md`, `DESIGN.md`.
+- Trọng tâm là sản phẩm (vấn đề, giá trị, metric, giả định, roadmap); kỹ thuật do agent đề xuất.
+- Mỗi mục trong hồ sơ ghi nguồn: `[PO]`, `[Đề xuất]`, `[Giả định]`, `[Còn thiếu]`.
+- Không chép nội dung từ Product-Manager-Skills (CC BY-NC-SA 4.0).
 - Mỗi vòng tối đa 3 câu; luôn có "Other" và "Chưa biết, đề xuất giúp".
 - File đã có thì không ghi đè, chỉ bổ sung sau khi hỏi.
 - Không dựng khung code, không cài công cụ ngoài plugin của devsetup.
@@ -27,50 +30,52 @@
 
 ---
 
-### Task 1: Skill `project-init`
+### Task 1: Skill `product-init`
 
 **Files:**
-- Create: `plugins/kit/skills/project-init/SKILL.md`, `plugins/kit/skills/project-init/questions.md`
+- Create: `plugins/kit/skills/product-init/SKILL.md`, `plugins/kit/skills/product-init/questions.md`
 - Modify: `plugins/kit/.claude-plugin/plugin.json` (`version` thành `1.4.0`), `.github/workflows/test.yml`
-- Test: `tests/test_project_init.py`
+- Test: `tests/test_product_init.py`
 
 **Interfaces:**
-- Produces: đường dẫn `plugins/kit/skills/project-init/SKILL.md`; lệnh `/kit:project-init`; file câu trả lời tạm `.claude/project-init-answers.md`.
+- Produces: đường dẫn `plugins/kit/skills/product-init/SKILL.md`; lệnh `/kit:product-init`; file câu trả lời tạm `.claude/product-init-answers.md`.
 
 - [ ] **Step 1: Viết test fail**
 
 ```python
 #!/usr/bin/env python3
-"""Chạy: python3 tests/test_project_init.py"""
+"""Chạy: python3 tests/test_product_init.py"""
 import pathlib
 
 KIT = pathlib.Path(__file__).resolve().parents[1]
-skill_dir = KIT / "plugins" / "kit" / "skills" / "project-init"
+skill_dir = KIT / "plugins" / "kit" / "skills" / "product-init"
 skill = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
 questions = (skill_dir / "questions.md").read_text(encoding="utf-8")
 
-assert skill.startswith("---\nname: project-init\n")
+assert skill.startswith("---\nname: product-init\n")
 assert "disable-model-invocation: true" in skill.split("---")[1]
 for text in ("PRODUCT.md", "docs/architecture.md", ".claude/rules/project.md",
-             ".claude/project-init-answers.md", "questions.md", "AskUserQuestion",
-             "<!-- impeccable:product-schema 1 -->", "Chưa rõ", "--ui"):
+             ".claude/product-init-answers.md", "questions.md", "AskUserQuestion",
+             "<!-- impeccable:product-schema 1 -->", "--ui",
+             "[PO]", "[Đề xuất]", "[Giả định]", "[Còn thiếu]",
+             "Value Proposition", "Success Metrics", "Riskiest Assumptions", "Roadmap"):
     assert text in skill, text
 for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web app, admin", "Mobile",
              "API, backend", "CLI, library", "AI agent, MCP"):
     assert text in questions, text
 ```
 
-- [ ] **Step 2:** `python3 tests/test_project_init.py` → FAIL `FileNotFoundError`.
+- [ ] **Step 2:** `python3 tests/test_product_init.py` → FAIL `FileNotFoundError`.
 
 - [ ] **Step 3: Viết `SKILL.md`.** Frontmatter: `name`, `description`, `disable-model-invocation: true`. Nội dung theo mục "Người dùng", "Luồng" (bước 1-6), "File sinh ra" của spec, cộng:
-  - Heading của `PRODUCT.md`: `Platform`, `Stack`, `Users`, `Product Purpose`, `Positioning`, `Operating Context`, `Capabilities and Constraints`, `Brand Commitments`, `Evidence on Hand`, `Product Principles`, `Accessibility & Inclusion` (schema của `impeccable`), thêm `Goals`, `Non-goals`, `Phạm vi bản đầu`. Kèm dòng marker trong test.
+  - Heading của `PRODUCT.md`: `Platform`, `Stack`, `Users`, `Product Purpose`, `Positioning`, `Operating Context`, `Capabilities and Constraints`, `Brand Commitments`, `Evidence on Hand`, `Product Principles`, `Accessibility & Inclusion` (schema của `impeccable`), thêm `Goals`, `Non-goals`, `Value Proposition`, `Success Metrics`, `Riskiest Assumptions`, `Roadmap` (`Now`, `Next`, `Later`). Kèm dòng marker trong test.
   - `Platform` chỉ nhận `web`, `ios`, `android`, `adaptive`; sản phẩm không có giao diện thì bỏ mục này.
-  - Lưu câu trả lời vào `.claude/project-init-answers.md` sau mỗi vòng; có sẵn thì đọc trước; xoá sau khi sinh xong ba file; không commit file này.
+  - Lưu câu trả lời vào `.claude/product-init-answers.md` sau mỗi vòng; có sẵn thì đọc trước; xoá sau khi sinh xong ba file; không commit file này.
   - Kết thúc skill bằng việc cho PO xem ba file. Cài đặt, commit, push do prompt cài lo.
 
-- [ ] **Step 4: Viết `questions.md`** từ mục "Bộ câu hỏi" của spec: câu mức độ (prototype, nội bộ, production), 6 câu lõi, bảng module.
+- [ ] **Step 4: Viết `questions.md`** từ mục "Bộ câu hỏi" của spec: câu mức độ (prototype, nội bộ, production), 8 câu lõi, bảng module.
 
-- [ ] **Step 5:** Bump version; thêm `- run: python3 tests/test_project_init.py` vào workflow. Chạy test → PASS (không output).
+- [ ] **Step 5:** Bump version; thêm `- run: python3 tests/test_product_init.py` vào workflow. Chạy test → PASS (không output).
 
 - [ ] **Step 6:** Commit `feat: thêm skill project-init`.
 
@@ -78,7 +83,7 @@ for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web a
 
 **Files:**
 - Modify: `docs/install.md` (mục "Nhờ AI agent cài"), `README.md`, `docs/usage.md`
-- Test: `tests/test_project_init.py`
+- Test: `tests/test_product_init.py`
 
 **Interfaces:**
 - Consumes: đường dẫn `SKILL.md` của Task 1.
@@ -87,9 +92,9 @@ for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web a
 
 ```python
 install = (KIT / "docs" / "install.md").read_text(encoding="utf-8")
-assert "$d/devsetup/plugins/kit/skills/project-init/SKILL.md" in install
+assert "$d/devsetup/plugins/kit/skills/product-init/SKILL.md" in install
 assert "Sản phẩm tôi muốn làm:" in install
-assert "/kit:project-init" in (KIT / "docs" / "usage.md").read_text(encoding="utf-8")
+assert "/kit:product-init" in (KIT / "docs" / "usage.md").read_text(encoding="utf-8")
 ```
 
 - [ ] **Step 2:** Chạy test → FAIL `AssertionError`.
@@ -97,22 +102,22 @@ assert "/kit:project-init" in (KIT / "docs" / "usage.md").read_text(encoding="ut
 - [ ] **Step 3: Sửa prompt.**
   - Đầu prompt thêm dòng `Sản phẩm tôi muốn làm: <mô tả>` (để trống thì agent hỏi). Câu mở đầu cho phép dừng để hỏi.
   - Bước 1: bỏ câu hỏi về giao diện.
-  - Sau bước tạo nhánh: clone vào thư mục tạm, đọc và làm theo `$d/devsetup/plugins/kit/skills/project-init/SKILL.md`.
+  - Sau bước tạo nhánh: clone vào thư mục tạm, đọc và làm theo `$d/devsetup/plugins/kit/skills/product-init/SKILL.md`.
   - Bước installer: thêm `--ui` theo platform PO đã chọn.
   - Bước commit: thêm đúng ba file hồ sơ. Vẫn chỉ tạo draft PR, không merge.
   - Bước cuối: hướng dẫn PO từng bước để merge PR và mở session mới, rồi dừng.
 
-- [ ] **Step 4:** Cập nhật `README.md` (mục "Cài nhanh" và bảng tài liệu nếu cần) và `docs/usage.md` (dùng `/kit:project-init` để cập nhật hồ sơ, chỉ Cách A).
+- [ ] **Step 4:** Cập nhật `README.md` (mục "Cài nhanh" và bảng tài liệu nếu cần) và `docs/usage.md` (dùng `/kit:product-init` để cập nhật hồ sơ, chỉ Cách A).
 
 - [ ] **Step 5:** Chạy 3 file test → PASS.
 
-- [ ] **Step 6:** Commit `docs: prompt cài hỏi PO và sinh hồ sơ dự án`.
+- [ ] **Step 6:** Commit `docs: prompt cài hỏi PO và sinh hồ sơ sản phẩm`.
 
 ### Task 3: Rule đối chiếu khi review
 
 **Files:**
 - Modify: `plugins/kit/rules.md` (mục "Review trước khi push", bước 3)
-- Test: `tests/test_project_init.py`
+- Test: `tests/test_product_init.py`
 
 - [ ] **Step 1: Thêm vào test**
 
@@ -123,10 +128,10 @@ assert "PRODUCT.md" in (KIT / "plugins" / "kit" / "rules.md").read_text(encoding
 - [ ] **Step 2:** Chạy → FAIL.
 - [ ] **Step 3:** Thêm một câu: trước khi sửa lỗi, đối chiếu diff với spec của feature trong `docs/superpowers/specs/` và `PRODUCT.md` nếu có; lệch thì ghi vào báo cáo.
 - [ ] **Step 4:** Chạy 3 file test → PASS.
-- [ ] **Step 5:** Commit `feat: review đối chiếu diff với hồ sơ dự án`.
+- [ ] **Step 5:** Commit `feat: review đối chiếu diff với hồ sơ sản phẩm`.
 
 ### Task 4: Chạy thử
 
 - [ ] **Step 1:** Trong scratchpad, tạo một repo trống và một repo đã có `PRODUCT.md`. Cho subagent làm theo `SKILL.md`, đóng vai PO với mô tả "ứng dụng ngân hàng" và trả lời bằng text.
-- [ ] **Step 2:** Kiểm tra: đúng ba file; nội dung cũ còn nguyên; mục chưa xác nhận ghi `Chưa rõ`; mục agent đề xuất được đánh dấu; không có file code.
+- [ ] **Step 2:** Kiểm tra: đúng ba file; nội dung cũ còn nguyên; mỗi mục có nhãn nguồn, câu bỏ qua ghi `[Còn thiếu]`; không có file code.
 - [ ] **Step 3:** Sửa `SKILL.md` nếu lệch, commit. Ghi rõ phần chưa thử được: `AskUserQuestion` và prompt cài đầu-cuối trên session cloud thật.
