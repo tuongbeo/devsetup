@@ -29,3 +29,7 @@ assert "disable-model-invocation: true" in build.split("---")[1]
 for text in ("docs/roadmap.md", "docs/checklist.md", "docs/decisions.md", "git log", "mvp-",
              "[~]", "[!]", "/devsetup:product-init", "brainstorming", "review-gate.py"):
     assert text in build, text
+
+rules = read("plugins/kit/rules.md")
+assert "/devsetup:build" in rules and "docs/checklist.md" in rules
+assert "/devsetup:build" in read("plugins/kit-ui/rules-ui.md")
