@@ -43,7 +43,7 @@ Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt c
 
 | Repo đang có | Cách làm |
 |---|---|
-| Chưa có `.claude/settings.json` | Như [repo mới](../README.md#cài-nhanh), từ bước 2 |
+| Chưa có `.claude/settings.json` | [Cài tay](../README.md#cài-tay), từ bước 2 |
 | `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` trước khi merge |
 | Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
 | `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |

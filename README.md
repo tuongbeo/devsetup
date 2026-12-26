@@ -1,13 +1,105 @@
 # devsetup
 
-Bộ cài Claude Code dùng chung cho nhiều project. Cài một lần vào repo, mỗi session sau tự có:
+Bộ cài Claude Code dùng chung cho nhiều project. Dán một prompt, AI agent cài vào repo; mỗi session sau tự nạp
+quy tắc, cổng chặn push và bộ plugin.
 
-- **Quy tắc làm việc:** review theo độ lớn diff, làm trên nhánh riêng, không tự deploy hay xoá dữ liệu.
-- **Cổng chặn push:** Claude không `git push` hoặc `gh pr create` được nếu commit chưa được đánh dấu đã review.
-- **Plugin:** superpowers, ponytail, caveman, Trail of Bits, code-review, pr-review-toolkit,
-  claude-mem. Sản phẩm có giao diện cài thêm [profile giao diện](docs/install.md#chọn-profile). Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
+## Bắt đầu
 
-Quy tắc và cổng chặn nằm trong plugin `devsetup@devsetup`.
+Mở Claude Code (terminal, hoặc [claude.ai/code](https://claude.ai/code), kể cả trên điện thoại) và dán prompt sau.
+Sửa hai dòng đầu theo ý bạn:
+
+```text
+Repo cần cài: repo hiện tại (hoặc: repo mới tên <tên>)
+Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống thì agent hỏi>
+
+Cài devsetup từ https://github.com/tuongbeo/devsetup vào repo trên.
+Nếu là repo mới: tạo repo private có sẵn README trên GitHub rồi làm việc trong đó. Không tạo được thì hướng dẫn tôi tạo.
+Sau đó clone devsetup ra thư mục tạm ngoài repo, đọc docs/install.md, mục "Nhờ AI agent cài (Cách A hoặc B)",
+và làm đúng theo prompt ở đó.
+Tôi đồng ý push nhánh cài đặt và tạo draft PR; không merge, không push thẳng vào nhánh mặc định.
+Cài xong thì báo tôi: đã đổi gì, lỗi gì, link PR và bước tiếp theo.
+```
+
+Agent tự làm: kiểm tra máy, phỏng vấn bạn về sản phẩm, sinh hồ sơ (`PRODUCT.md`, roadmap, checklist,
+architecture, decisions), chạy installer, tạo draft PR và báo khi xong.
+
+Việc bạn phải tự làm:
+
+1. Trả lời câu hỏi phỏng vấn và duyệt hồ sơ.
+2. Merge PR.
+3. Mở session **mới** (plugin chỉ nạp khi session khởi động).
+4. Gõ `/devsetup:build` để làm MVP đầu tiên. Muốn đưa tới người dùng thì gõ `/devsetup:release`.
+
+Bước 4 chỉ có ở bản đủ plugin (Cách A). Trước khi cài trên cloud, xem
+[điều kiện](docs/install.md#điều-kiện-trên-cloud). Xem thêm [sử dụng](docs/usage.md).
+
+### Cài tay
+
+1. Repo mới: tạo trên GitHub, chọn **Add a README**.
+2. Chép `.claude/settings.json` và `.claude/hooks/session-start.sh` từ repo này, giữ nguyên đường dẫn.
+   Hai file này giống hệt kết quả installer trên repo chưa có `.claude/`.
+3. Merge vào nhánh mặc định, mở session mới.
+
+Repo đã có cấu hình thì **không chép đè**, xem [repo đã có cấu hình](docs/install.md#repo-đã-có-cấu-hình).
+Sản phẩm có giao diện cần thêm `--ui`, xem [chọn profile](docs/install.md#chọn-profile).
+
+## Dev setup là gì?
+
+Không phải một agent mới. devsetup là **lớp đóng gói và điều phối** cho Claude Code, gồm:
+
+- **Installer** (`install.py`): ghi cấu hình vào repo, giữ nguyên mục có sẵn.
+- **Marketplace** riêng: plugin bên thứ ba được ghim theo commit, không chép mã vào repo này.
+- **Plugin `devsetup@devsetup`:** quy tắc làm việc, cổng chặn push, ba lệnh `product-init`, `build`, `release`.
+
+## Người dùng là ai, cần gì, được gì?
+
+| Người dùng | Cần | devsetup đáp ứng |
+|---|---|---|
+| PO, founder, người không chuyên code | Biến ý tưởng thành sản phẩm mà không phải hiểu công cụ | Phỏng vấn bằng ngôn ngữ nghiệp vụ, build theo từng MVP, bạn nghiệm thu |
+| Dev làm một mình hoặc nhóm nhỏ | Code do agent viết vẫn được review và test | TDD, review theo độ lớn diff, chặn push khi chưa review |
+| Người có nhiều repo | Cấu hình giống nhau, không cài lại | Cấu hình nằm trong repo, session cloud tự cài plugin |
+
+Giá trị chung: một lần cài thay cho việc tự chọn, cài và hoà giải nhiều plugin; quy tắc yêu cầu Claude không
+tự deploy hay xoá dữ liệu khi chưa được đồng ý.
+
+## So với cài plugin riêng lẻ
+
+devsetup không cạnh tranh với các plugin bên dưới, nó dùng chính chúng. Khác biệt nằm ở phần ghép:
+
+| Vấn đề khi tự cài | devsetup làm | Vì sao có ích |
+|---|---|---|
+| Phải tự tìm, cài từng plugin; container cloud mới không có plugin nào | Cài một lần, hook tự cài lại | Không sót plugin |
+| Chỉ dẫn các plugin chồng nhau (superpowers muốn luôn gọi skill; ponytail và TDD lệch nhau về test) | [Quy tắc](plugins/devsetup/rules.md) định thứ tự ưu tiên | Hành vi dễ đoán hơn |
+| Có công cụ review nhưng agent có thể bỏ qua | Hook chặn `git push`, `gh pr create` khi commit chưa đánh dấu review | Nhắc bằng hook, không chỉ bằng lời (xem [giới hạn](#giới-hạn)) |
+| Plugin cập nhật, hook đổi mà không ai xem | Ghim plugin bên thứ ba theo commit đã xem | Giảm rủi ro supply chain |
+| Từ ý tưởng tới release phải tự dẫn dắt | `product-init`, `build`, `release` | Tiến độ nằm trong roadmap, session dừng thì làm tiếp |
+
+**Đánh đổi:** tốn token hơn (nhiều plugin, subagent cho từng task); quy tắc viết bằng tiếng Việt và theo một quy
+trình cố định; bản ghim không tự lên bản mới; chưa có benchmark so devsetup với cách cài riêng lẻ. Nếu chỉ sửa
+script nhỏ hoặc đã có quy trình riêng, cài từng plugin bạn cần sẽ hợp hơn.
+
+## Plugin được dùng
+
+Điểm mạnh dưới đây theo mô tả của tác giả từng plugin (xem link), devsetup chưa đo độc lập.
+
+| Plugin | Điểm mạnh |
+|---|---|
+| [superpowers](https://github.com/obra/superpowers) | Quy trình đầy đủ: brainstorming, plan, TDD, debug có hệ thống, thay vì code ngay |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Ép giải pháp nhỏ nhất chạy được, chống over-engineering |
+| [caveman](https://github.com/JuliusBrussee/caveman) | Trả lời ngắn để giảm token, giữ nguyên code và lỗi |
+| [claude-mem](https://github.com/thedotmack/claude-mem) | Bộ nhớ giữa các session (trên cloud mất theo container) |
+| [code-review](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) | Nhiều agent review PR song song, lọc theo điểm tin cậy |
+| [pr-review-toolkit](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit) | Sáu agent chuyên biệt: test, error handling, type, comment, chất lượng, đơn giản hoá |
+| [differential-review](https://github.com/trailofbits/skills/tree/main/plugins/differential-review) | Review bảo mật trên diff, dùng git history và blast radius |
+| [static-analysis](https://github.com/trailofbits/skills/tree/main/plugins/static-analysis) | Chạy CodeQL, Semgrep, đọc SARIF |
+| [insecure-defaults](https://github.com/trailofbits/skills/tree/main/plugins/insecure-defaults) | Tìm secret dự phòng, mặc định fail-open, crypto yếu |
+| [sharp-edges](https://github.com/trailofbits/skills/tree/main/plugins/sharp-edges) | Tìm API, cấu hình dễ dùng sai |
+| [supply-chain-risk-auditor](https://github.com/trailofbits/skills/tree/main/plugins/supply-chain-risk-auditor) | Kiểm advisory và rủi ro dependency npm, PyPI, Go |
+| [variant-analysis](https://github.com/trailofbits/skills/tree/main/plugins/variant-analysis) | Tìm biến thể của một bug trên cả codebase |
+
+Profile giao diện (`--ui`) thêm `devsetup-ui`, impeccable, emil, information-architecture, ux-research-skills,
+ux-writing, ui-ux-pro-max và playwright, cho thiết kế, nội dung UX và kiểm thử trên trình duyệt. Nguồn và commit
+ghim: [marketplace.json](.claude-plugin/marketplace.json).
 
 ## Cách hoạt động
 
@@ -65,31 +157,6 @@ flowchart TD
   D --> E[Review rồi mark]
   E --> A
 ```
-
-## Cài nhanh
-
-Chạy được từ cloud session, kể cả app Claude trên điện thoại.
-
-**Repo mới**
-
-1. Tạo repo trên GitHub, chọn **Add a README** để có sẵn nhánh mặc định.
-2. Cài bằng một trong hai cách:
-   - Mở session tại repo đó và dán [prompt cài](docs/install.md#nhờ-ai-agent-cài-cách-a-hoặc-b).
-   - Chép tay `.claude/settings.json` và `.claude/hooks/session-start.sh` từ repo này, giữ nguyên đường dẫn.
-     Hai file này giống hệt kết quả installer trên repo chưa có `.claude/`.
-3. Đưa thay đổi vào nhánh mặc định (merge PR).
-4. Mở session **mới** và [kiểm tra](#kiểm-tra-đã-cài-xong).
-
-**Repo cũ:** không chép đè, `.claude/settings.json` có sẵn sẽ mất. Xem
-[repo đã có cấu hình](docs/install.md#repo-đã-có-cấu-hình).
-
-**Từ ý tưởng tới sản phẩm:** [prompt cài](docs/install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) hỏi bạn về sản phẩm
-và sinh hồ sơ. Merge PR, mở session mới, gõ `/devsetup:build`; muốn đưa tới người dùng thì gõ
-`/devsetup:release`. Xem [sử dụng](docs/usage.md). Chỉ Cách A.
-
-Sản phẩm có giao diện cần thêm `--ui`, xem [chọn profile](docs/install.md#chọn-profile).
-
-Trước khi cài trên cloud, xem [điều kiện](docs/install.md#điều-kiện-trên-cloud).
 
 ## Kiểm tra đã cài xong
 
