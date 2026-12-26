@@ -119,8 +119,8 @@ Mở agent tại repo cần cài rồi dán:
 Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại và lập hồ sơ sản phẩm. Tự làm các bước; chỉ dừng để hỏi tôi ở bước phỏng vấn sản phẩm, hoặc khi có lỗi hay xung đột. Thông tin nào cần ở tôi (kể cả mô tả sản phẩm) thì hỏi, không đoán.
 
 1. Kiểm tra: đang ở gốc git repo có ít nhất một commit; có git, python3, node (không phải cloud thì thêm claude). Thiếu thì chỉ cách xử lý và dừng.
-2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn. Đã có marketplace devsetup trỏ nguồn khác thì truyền --repo hoặc --path tương ứng. Đã đủ sáu file hồ sơ thì không phỏng vấn lại.
-3. Tạo nhánh chore/claude-devsetup từ origin/develop nếu có, không thì từ nhánh mặc định; PR vào chính nhánh gốc đó. Nhánh đã tồn tại thì hỏi tôi dùng tiếp hay đặt tên khác. Session chỉ cho push một nhánh chỉ định thì dùng nhánh đó.
+2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn. Đã có marketplace devsetup trỏ nguồn khác thì truyền --repo hoặc --path tương ứng. Đã đủ sáu file hồ sơ (xem cả trên origin/develop) thì không phỏng vấn lại.
+3. Chạy `git fetch --prune origin`. Tạo nhánh chore/claude-devsetup từ origin/develop nếu có, không thì từ nhánh mặc định; PR vào chính nhánh gốc đó. Nhánh đã tồn tại thì hỏi tôi dùng tiếp hay đặt tên khác. Session chỉ cho push một nhánh chỉ định thì dùng nhánh đó.
 4. Clone vào thư mục tạm NGOÀI repo (đã clone rồi thì dùng lại, gán d vào thư mục cha của nó):
    d=$(mktemp -d)
    git clone --depth 1 https://github.com/tuongbeo/devsetup "$d/devsetup"
@@ -133,7 +133,7 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
    - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh .claude/rules/project.md PRODUCT.md docs/roadmap.md docs/checklist.md docs/architecture.md docs/decisions.md` không in gì. Nếu có in, sửa .gitignore vừa đủ để các file đó được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
-   claude plugin marketplace add tuongbeo/devsetup
+   claude plugin marketplace add "$(python3 -c 'import json;s=json.load(open(".claude/settings.json"))["extraKnownMarketplaces"]["devsetup"]["source"];print(s.get("repo") or s["path"])')"
    claude plugin marketplace list   # không thấy devsetup thì dừng và báo
    python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on and p.endswith("@devsetup")]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done
    claude plugin list

@@ -22,7 +22,7 @@ tôi làm được. Cần thông tin gì ở tôi thì hỏi bằng câu hỏi, 
 1. Trước khi hỏi về sản phẩm, kiểm: đang ở gốc một git repo có ít nhất một commit; có git, python3, node (không
    phải cloud thì thêm claude CLI); push được lên repo này. Thiếu gì thì chỉ tôi cách xử lý rồi dừng.
 2. Repo đã có devsetup thì coi là nâng cấp: giữ hồ sơ và marketplace đang dùng, chỉ hỏi phần còn thiếu.
-3. Clone devsetup vào thư mục tạm ngoài repo, báo tôi commit SHA, rồi làm theo khối prompt trong docs/install.md,
+3. Clone devsetup vào thư mục con tên devsetup trong một thư mục tạm ngoài repo, báo tôi commit SHA, rồi làm theo khối prompt trong docs/install.md,
    mục "Nhờ AI agent cài (Cách A hoặc B)".
 
 Tôi chỉ đồng ý: push một nhánh cài đặt và tạo draft PR. Không merge, không push nhánh mặc định, không deploy,
@@ -153,17 +153,18 @@ flowchart TD
   S([Bạn đang cần gì?]) --> I{Repo đã cài devsetup?}
   I -->|Chưa| P["Bạn dán prompt cài, trả lời, duyệt hồ sơ"]
   P --> M["Bạn merge PR, mở session mới"]
-  M --> W
+  M --> N2
   I -->|Rồi| W{Loại việc}
 
   W -->|Sản phẩm mới, đổi phạm vi| N1["/devsetup:product-init"]
-  N1 --> N2["/devsetup:build"]
+  N1 --> M1["Bạn merge PR hồ sơ"]
+  M1 --> N2["/devsetup:build"]
   W -->|Làm tiếp roadmap| N2
   N2 --> A1{"Bạn duyệt spec, và khung giao diện nếu có"}
   A1 --> N3["Claude code theo TDD, review, merge vào develop"]
   N3 --> A2{Bạn nghiệm thu}
-  A2 -->|Còn lỗi hoặc còn MVP| N2
-  A2 -->|Đạt| RL["/devsetup:release"]
+  A2 -->|Còn lỗi, hoặc đạt và còn MVP| N2
+  A2 -->|Đạt, muốn phát hành| RL["/devsetup:release"]
   RL --> A3{Bạn đồng ý merge và deploy}
 
   W -->|Feature lẻ| F["/superpowers:brainstorming"]
@@ -173,7 +174,8 @@ flowchart TD
   B --> RV
   H --> RV
   RV --> A4{Bạn đồng ý push và PR}
-  A4 -->|Repo có develop, không phải hotfix| RL
+  A4 -->|Repo có develop, không phải hotfix| D["PR vào develop, bạn merge"]
+  D --> RL
   A4 -->|Hotfix hoặc không có develop| A3
 ```
 
@@ -186,6 +188,7 @@ flowchart TD
 | Hotfix | Nói rõ "hotfix" | Sửa nhỏ nhất, kèm test, ghi việc còn nợ |
 | Release | `/devsetup:release` | Test, tạo PR, dừng chờ bạn đồng ý |
 
+Repo có nhánh `develop` thì bảo Claude tạo PR vào `develop` cho feature và bugfix lẻ.
 Lệnh `/devsetup:*` chỉ có ở Cách A. Lệnh `/superpowers:*` cần plugin superpowers. Làm trên nhánh riêng.
 Chi tiết: [sử dụng](docs/usage.md).
 

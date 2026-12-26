@@ -43,7 +43,7 @@ assert "$d/devsetup/plugins/devsetup/skills/product-init/SKILL.md" in install
 # prompt người dùng dán không có chỗ phải điền tay
 for doc in ("README.md", "docs/install.md"):
     for block in read(doc).split("```text\n")[1:]:
-        assert not re.search(r"<[^/<>\n]+>", block.split("```")[0]), doc
+        assert not re.search(r"<[^<>\n]+>", block.split("```")[0]), doc
 usage = read("docs/usage.md")
 assert "/devsetup:product-init" in usage and "/devsetup:build" in usage
 
