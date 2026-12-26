@@ -112,7 +112,8 @@
         "url": "https://github.com/anthropics/claude-plugins-official.git",
         "path": "external_plugins/playwright",
         "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
-      }
+      },
+      "category": "ui"
     },
     {
       "name": "claude-mem",
@@ -122,6 +123,69 @@
         "path": "plugin",
         "sha": "4542e6c846ae7286ad4fc454c5b5370c6b663b0c"
       }
+    },
+    {
+      "name": "kit-ui",
+      "source": "./plugins/kit-ui",
+      "category": "ui",
+      "description": "Quy tắc thiết kế giao diện"
+    },
+    {
+      "name": "impeccable",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/pbakaus/impeccable.git",
+        "path": "plugin",
+        "sha": "db524262c0fb5816e768eb54929d5ff7bcd0b143"
+      },
+      "category": "ui"
+    },
+    {
+      "name": "emil",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/emilkowalski/skills.git",
+        "sha": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+      },
+      "category": "ui"
+    },
+    {
+      "name": "information-architecture",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/bbulman/information-architecture-skill.git",
+        "sha": "58b182a27fb42f062cc905a16bef11ea5b5f03a6"
+      },
+      "category": "ui"
+    },
+    {
+      "name": "ux-research-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/miguelclavel/ux-research-skills.git",
+        "sha": "6c4b54c4e9bfdba83c4834a0fcb7ab9ec5b81a09"
+      },
+      "category": "ui"
+    },
+    {
+      "name": "ux-writing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cuellarfr/design-skills.git",
+        "path": "skills/ux-writing",
+        "sha": "7e25e66e87f64f9d3dea22198f9e29937e7c48f5"
+      },
+      "category": "ui"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+        "path": ".claude/skills/ui-ux-pro-max",
+        "sha": "90e9891cddb678badb49465bb1ebf26bdb868f07"
+      },
+      "category": "ui"
     }
   ]
 }

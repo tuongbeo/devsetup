@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PLUGIN_ROOT}\" && cat rules-ui.md && for p in web ios android; do case \",${DEVSETUP_UI:-},\" in *\",$p,\"*) cat \"rules-$p.md\";; esac; done",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

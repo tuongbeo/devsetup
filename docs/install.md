@@ -2,6 +2,24 @@
 
 Về [README](../README.md).
 
+## Chọn profile
+
+| Sản phẩm | Lệnh cài | Có thêm |
+|---|---|---|
+| Backend, service, MCP, không có giao diện | `install.py <project>` | |
+| Có giao diện | `install.py <project> --ui web,ios,android` (chỉ ghi platform cần) | `kit-ui`, impeccable, emil, information-architecture, ux-research-skills, ux-writing, ui-ux-pro-max, playwright |
+
+- `web` gồm website, landing page và admin.
+- Chạy lại với platform khác thì cộng thêm. Bỏ profile: tắt các plugin trên và xoá `DEVSETUP_UI` trong `.claude/settings.json`.
+- Profile giao diện chỉ có ở [Cách A](#cách-a-đủ-plugin-cho-một-project). Bộ plugin này thêm khoảng 8k token vào mỗi session.
+- `playwright` thuộc profile giao diện. Project cài từ trước vẫn giữ.
+
+Design system: shadcn/ui (web), SwiftUI theo Apple HIG (iOS), Jetpack Compose với Material 3 (Android).
+Quy tắc: [`plugins/kit-ui/`](../plugins/kit-ui). Rules iOS và Android chưa được kiểm chứng trên app thật.
+
+Cần thêm trong từng project web: shadcn/ui ([skill](https://ui.shadcn.com/docs/skills) và
+[MCP](https://ui.shadcn.com/docs/mcp)), axe, ESLint. iOS cần Mac có Xcode.
+
 ## Chọn cách cài
 
 | Bạn cần | Cách cài | Có gì |
@@ -50,6 +68,12 @@ git clone https://github.com/tuongbeo/devsetup
 python3 devsetup/install.py /đường/dẫn/project
 ```
 
+Sản phẩm có giao diện thì thêm `--ui`:
+
+```bash
+python3 devsetup/install.py /đường/dẫn/project --ui web
+```
+
 1. Xem lại các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` mà installer in ra.
 2. Commit thư mục `.claude/` của project.
 3. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục, cài plugin khi được hỏi.
@@ -95,7 +119,7 @@ Mở agent tại repo cần cài rồi dán:
 ```text
 Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại. Tự làm hết các bước, chỉ dừng khi có lỗi hoặc xung đột.
 
-1. Kiểm tra: đang ở gốc git repo; có git, python3, node. Thiếu thì báo và dừng.
+1. Kiểm tra: đang ở gốc git repo; có git, python3, node. Thiếu thì báo và dừng. Hỏi tôi sản phẩm có giao diện không, trên platform nào (web, ios, android). Có thì thêm --ui <platform> vào lệnh installer ở bước 4; không thì bỏ qua.
 2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn (installer tự đổi mục "dev-kit" cũ sang "devsetup").
 3. Tạo nhánh riêng từ nhánh mặc định: chore/claude-devsetup.
 4. Clone vào thư mục tạm NGOÀI repo rồi chạy installer:

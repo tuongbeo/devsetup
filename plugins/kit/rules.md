@@ -5,8 +5,11 @@ Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `super
 
 - Không tự bắt đầu một skill superpowers. Chỉ gọi khi tôi gõ lệnh hoặc nêu tên. Khi đã bắt đầu, được gọi tiếp các skill mà nó dẫn tới.
 - Được tự gọi các skill review ở mục dưới, không cần hỏi.
-- Skill hoặc agent khác của Trail of Bits và các plugin: đề xuất một câu rồi chờ tôi đồng ý.
+- Skill hoặc agent khác của Trail of Bits và các plugin: đề xuất một câu rồi chờ tôi đồng ý. Ngoại lệ: các skill mà mục "Quy trình giao diện" (nếu có) cho tự gọi.
 - ponytail và TDD của superpowers lệch nhau về test thì theo TDD.
+
+## Giao diện
+- Task làm giao diện mà context không có mục "Quy trình giao diện": dừng, đề nghị chạy `install.py <project> --ui web,ios,android` (chọn platform cần), rồi mở session mới.
 
 ## An toàn
 - Làm trên nhánh riêng, không commit thẳng vào nhánh mặc định.

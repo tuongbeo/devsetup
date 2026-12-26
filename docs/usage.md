@@ -12,10 +12,16 @@ Claude **không tự** bắt đầu skill superpowers, bạn phải gõ lệnh. 
 | Bugfix | `/superpowers:systematic-debugging` |
 | Hotfix | Không cần skill: nói rõ là hotfix. Claude sửa nhỏ nhất, kèm test tái hiện, chờ bạn đồng ý mới deploy |
 
-Skill review bên dưới Claude được tự chạy. Skill khác của Trail of Bits và plugin: Claude đề xuất rồi chờ bạn.
+Skill review bên dưới Claude được tự chạy. Skill khác của Trail of Bits và plugin: Claude đề xuất rồi chờ bạn, trừ các skill giao diện trong profile `--ui`.
 
 Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill nào chưa cài thì Claude dùng
 `code-review` có sẵn và ghi rõ đã bỏ qua gì.
+
+## Quy trình khi có giao diện (profile `--ui`)
+
+1. **Khung:** research, sitemap, `impeccable`, dựng 3-5 trang và styleguide, bạn duyệt screenshot.
+2. **Từng feature:** phân cỡ S, M, L; cổng kiểm tăng theo cỡ.
+3. **Trước release:** `impeccable` critique và audit toàn app. Không có bước test với người thật.
 
 ## Review trước khi push
 
