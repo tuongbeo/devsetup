@@ -130,11 +130,11 @@ Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống
    Đọc $d/devsetup/plugins/kit/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
    Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui <platform> nếu sản phẩm có giao diện (web, ios, android):
    python3 "$d/devsetup/install.py" "$PWD"
-   Installer báo "bản chép thẳng" thì chạy lại với --cloud. Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
+   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
 5. Kiểm tra (bản --cloud: thay hai mục đầu bằng việc có đủ .claude/settings.json với hook PreToolUse, .claude/hooks/review-gate.py, .claude/rules/devsetup.md, rồi bỏ qua bước 6):
    - .claude/settings.json là JSON hợp lệ, có marketplace devsetup và hook SessionStart.
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
-   - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh` không in gì. Nếu có in, sửa .gitignore vừa đủ để hai file được commit.
+   - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh .claude/rules/project.md` không in gì. Nếu có in, sửa .gitignore vừa đủ để các file đó được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
    claude plugin marketplace list   # còn "dev-kit" thì KHÔNG tự gỡ: dừng và báo tôi
    claude plugin marketplace add tuongbeo/devsetup

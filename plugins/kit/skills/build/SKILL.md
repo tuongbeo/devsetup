@@ -11,16 +11,20 @@ Chưa có `docs/roadmap.md`: dừng, đề nghị người dùng chạy `/devset
 Người dùng gõ lệnh này nghĩa là đã cho phép các việc ở mục "Được tự làm", cho đến khi bàn giao MVP.
 
 ## Trước khi làm
-1. `git fetch`. Có `origin/mvp-<n>` chưa merge thì checkout nhánh đó trước khi đọc roadmap: dấu `[x]` chỉ nằm
-   trên nhánh MVP cho đến khi PO merge. PR của MVP đó chưa merge và không còn mục nào làm được thì nhắc PO.
+1. `git fetch --prune`, rồi `git branch -r --no-merged origin/<nhánh mặc định>`. Nhánh nào trong đó có
+   `docs/roadmap.md` nhiều dấu `[x]` hoặc `[!]` hơn nhánh mặc định là nhánh MVP đang dở, tên gì cũng vậy:
+   checkout nó trước khi đọc roadmap. Đã merge hay chưa thì xem trạng thái PR, vì squash merge không để lại dấu
+   trong lịch sử.
 2. Đọc `PRODUCT.md`, `docs/roadmap.md`, `docs/checklist.md`, `docs/architecture.md`, `docs/decisions.md`
    và `git log`.
 3. Xem lại từng mục `[!]`: PO đã trả lời hoặc đã cung cấp thứ còn thiếu thì trả về `[ ]`.
-4. MVP hiện tại là MVP đầu tiên còn mục `[ ]` hoặc `[~]`, hoặc còn mục `[!]` mà PR của MVP chưa được merge.
-   PR đã được merge thì mục `[!]` còn lại không giữ chân: sang MVP kế, nhắc PO các mục đó khi bàn giao.
-5. Làm trên nhánh `mvp-<n>`; chưa có thì tạo từ nhánh mặc định đã cập nhật. Nhánh đó đã được merge mà còn việc
-   thì tạo `mvp-<n>-2`. Session chỉ cho push vào một nhánh chỉ định (thường gặp trên cloud) thì dùng nhánh mà
-   session chỉ định thay cho `mvp-<n>`.
+4. MVP hiện tại là MVP của nhánh đang dở. MVP đó không còn mục `[ ]`, `[~]` mà PR chưa được merge thì nhắc PO
+   merge rồi dừng. Không bắt đầu MVP kế khi MVP trước chưa merge.
+   Không có nhánh đang dở thì là MVP đầu tiên còn mục `[ ]` hoặc `[~]`; mục `[!]` của MVP đã merge không giữ
+   chân, nhắc PO khi bàn giao.
+5. Nhánh MVP là `mvp-<n>`; chưa có thì tạo từ nhánh mặc định đã cập nhật. `mvp-<n>` đã được merge mà còn việc
+   thì tạo `mvp-<n>-2`. Session chỉ cho push vào một nhánh chỉ định (thường gặp trên cloud) thì nhánh MVP là
+   nhánh đó.
 6. Đã có code thì chạy app và test; đang hỏng thì sửa trước.
 
 ## Vòng lặp
@@ -48,7 +52,7 @@ không phụ thuộc nó. Trạng thái `[!]` cũng được commit và push. C�
 ## Được tự làm
 - Gọi skill test-driven-development, systematic-debugging, verification-before-completion, các skill review
   và skill giao diện.
-- Push nhánh `mvp-<n>` sau khi review, và tạo PR khi bàn giao.
+- Push nhánh MVP (bước 5) sau khi review, và tạo PR khi bàn giao.
 - Không chờ duyệt screenshot khung giao diện; component tự viết thì ghi lý do vào `docs/decisions.md`.
 
 Không dùng brainstorming, writing-plans, finishing-a-development-branch: các skill này dừng chờ duyệt.

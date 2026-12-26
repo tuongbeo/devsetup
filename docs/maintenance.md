@@ -27,6 +27,16 @@ Làm đúng thứ tự:
 Plugin `kit` đã đổi thành `devsetup`. Chạy lại `install.py` trên từng repo rồi commit. Repo chưa chạy vẫn cài
 được nhờ entry `kit` trong marketplace. Entry này sẽ gỡ khi mọi repo đã chuyển.
 
+Máy local đã cài `kit` thì cài thêm tên mới, nếu không cổng chặn push có thể tắt:
+
+```bash
+claude plugin marketplace update devsetup
+```
+
+```bash
+claude plugin install devsetup@devsetup --scope project
+```
+
 ## Phát triển kit
 
 ```bash
@@ -35,6 +45,10 @@ python3 tests/test_review_gate.py
 
 ```bash
 python3 tests/test_install.py
+```
+
+```bash
+python3 tests/test_product_init.py
 ```
 
 Nâng phiên bản plugin: xem diff upstream, sửa `sha` trong `.claude-plugin/marketplace.json`, commit.

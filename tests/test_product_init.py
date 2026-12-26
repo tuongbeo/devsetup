@@ -41,6 +41,11 @@ usage = read("docs/usage.md")
 assert "/devsetup:product-init" in usage and "/devsetup:build" in usage
 
 # phiên mới giữa MVP không làm lại mục đã xong, MVP còn [!] không kẹt, push bị giới hạn nhánh vẫn làm được
-for text in ("git fetch", "origin/mvp-", "đã được merge", "trả về `[ ]`", "nhánh mà session", "secret", "localhost"):
+for text in ("git fetch", "đã được merge", "trả về `[ ]`", "nhánh chỉ định", "secret", "localhost"):
     assert text in " ".join(build.split()), text
 assert "localhost" in rules and "secret" in rules
+
+for text in ("--no-merged", "Không bắt đầu MVP kế", "trạng thái PR"):
+    assert text in " ".join(build.split()), text
+maintenance = read("docs/maintenance.md")
+assert "claude plugin install devsetup@devsetup" in maintenance and "test_product_init.py" in maintenance
