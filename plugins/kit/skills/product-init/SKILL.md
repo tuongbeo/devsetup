@@ -30,9 +30,12 @@ PO dán key, mật khẩu hay token vào chat: không ghi vào bất kỳ file n
 vào secret của environment.
 
 ## Sáu file
-File đã có thì giữ nguyên nội dung cũ, hỏi PO trước khi bổ sung.
+File đã có thì giữ nguyên nội dung cũ; hỏi PO một lần, sau khi PO duyệt tóm tắt, rồi mới bổ sung. Nội dung cũ
+mâu thuẫn với câu trả lời mới thì hỏi PO bên nào đúng và ghi chú bên còn lại là đã thay, không xoá.
+Chạy ngoài prompt cài thì commit sáu file trên nhánh riêng.
 
-Trong `PRODUCT.md`, mỗi mục ghi nguồn: `[PO]`, `[Đề xuất]`, `[Giả định]` hoặc `[Còn thiếu]`.
+Trong `PRODUCT.md`, mỗi mục (heading) ghi nguồn: `[PO]` PO trả lời; `[Đề xuất]` bạn đề xuất, gồm cả câu PO
+chọn "Chưa biết, đề xuất giúp"; `[Giả định]` bạn suy ra, PO chưa xác nhận; `[Còn thiếu]` PO bỏ qua.
 Không tự khẳng định quy định pháp lý nào áp dụng.
 
 ### `PRODUCT.md`
@@ -61,11 +64,11 @@ không có giao diện thì bỏ mục này.
 
 ### `docs/roadmap.md`
 Mỗi MVP là `## MVP n: <mục tiêu>`, mục xếp theo: nền tảng, tính năng chính, tính năng bổ sung, trải nghiệm,
-phát hành. MVP 1 là phần nhỏ nhất dùng được. Mỗi mục đủ rõ để làm mà không phải hỏi:
+phát hành (chỉ chuẩn bị; deploy là việc riêng, cần PO đồng ý). MVP 1 là phần nhỏ nhất dùng được. Mỗi mục đủ rõ để làm mà không phải hỏi:
 
 ```markdown
 - [ ] M1-03 Chuyển tiền giữa hai tài khoản
-  - Phụ thuộc: M1-01
+  - Phụ thuộc: M1-01 (hoặc `không`)
   - Tiêu chí: <điều người dùng làm được và kết quả nhìn thấy>
 ```
 
