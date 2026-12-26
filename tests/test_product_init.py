@@ -39,3 +39,8 @@ assert "$d/devsetup/plugins/kit/skills/product-init/SKILL.md" in install
 assert "Sản phẩm tôi muốn làm:" in install
 usage = read("docs/usage.md")
 assert "/devsetup:product-init" in usage and "/devsetup:build" in usage
+
+# phiên mới giữa MVP không làm lại mục đã xong, MVP còn [!] không kẹt, push bị giới hạn nhánh vẫn làm được
+for text in ("git fetch", "origin/mvp-", "đã được merge", "trả về `[ ]`", "nhánh mà session", "secret", "localhost"):
+    assert text in " ".join(build.split()), text
+assert "localhost" in rules and "secret" in rules

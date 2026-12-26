@@ -10,7 +10,9 @@ Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `super
 
 ## Khi tôi chạy `/devsetup:build`
 Chỉ khi chính tôi gõ lệnh đó, cho đến khi bàn giao MVP: các skill mà lệnh cho phép được tự gọi; được push
-nhánh `mvp-<n>` sau khi review và tạo PR mà không hỏi. Cổng review và mục "An toàn" vẫn áp dụng.
+nhánh `mvp-<n>` sau khi review và tạo PR mà không hỏi. Cổng review và mục "An toàn" vẫn áp dụng, với một ngoại lệ: database do
+chính lần build này tạo, đã kiểm trỏ tới localhost hoặc một file, thì được migrate. Key hay token tôi dán vào
+chat không được ghi vào file; secret đặt ở environment.
 
 ## Giao diện
 - Task làm giao diện mà context không có mục "Quy trình giao diện": dừng, đề nghị chạy `install.py <project> --ui web,ios,android` (chọn platform cần), rồi mở session mới.
