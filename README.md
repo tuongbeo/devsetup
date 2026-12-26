@@ -21,7 +21,8 @@ tôi làm được. Cần thông tin gì ở tôi thì hỏi bằng câu hỏi, 
 
 1. Trước khi hỏi về sản phẩm, kiểm: đang ở gốc một git repo có ít nhất một commit; có git, python3, node (không
    phải cloud thì thêm claude CLI); push được lên repo này. Thiếu gì thì chỉ tôi cách xử lý rồi dừng.
-2. Repo đã có devsetup thì coi là nâng cấp: giữ hồ sơ và marketplace đang dùng, chỉ hỏi phần còn thiếu.
+2. Repo đã có devsetup thì coi là nâng cấp: giữ hồ sơ, chỉ hỏi phần còn thiếu. Marketplace devsetup trỏ nguồn khác
+   tuongbeo/devsetup thì báo tôi và hỏi giữ hay đổi.
 3. Clone devsetup vào thư mục con tên devsetup trong một thư mục tạm ngoài repo, báo tôi commit SHA, rồi làm theo khối prompt trong docs/install.md,
    mục "Nhờ AI agent cài (Cách A hoặc B)".
 

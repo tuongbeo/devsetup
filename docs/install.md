@@ -119,7 +119,7 @@ Mở agent tại repo cần cài rồi dán:
 Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại và lập hồ sơ sản phẩm. Tự làm các bước; chỉ dừng để hỏi tôi ở bước phỏng vấn sản phẩm, hoặc khi có lỗi hay xung đột. Thông tin nào cần ở tôi (kể cả mô tả sản phẩm) thì hỏi, không đoán.
 
 1. Kiểm tra: đang ở gốc git repo có ít nhất một commit; có git, python3, node (không phải cloud thì thêm claude). Thiếu thì chỉ cách xử lý và dừng.
-2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn. Đã có marketplace devsetup trỏ nguồn khác thì truyền --repo hoặc --path tương ứng. Đã đủ sáu file hồ sơ (xem cả trên origin/develop) thì không phỏng vấn lại.
+2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn. Đã có marketplace devsetup trỏ nguồn khác tuongbeo/devsetup thì báo tôi nguồn đó và hỏi giữ hay đổi; giữ thì truyền --repo hoặc --path tương ứng. Đã đủ sáu file hồ sơ (xem cả trên origin/develop) thì không phỏng vấn lại.
 3. Chạy `git fetch --prune origin`. Tạo nhánh chore/claude-devsetup từ origin/develop nếu có, không thì từ nhánh mặc định; PR vào chính nhánh gốc đó. Nhánh đã tồn tại thì hỏi tôi dùng tiếp hay đặt tên khác. Session chỉ cho push một nhánh chỉ định thì dùng nhánh đó.
 4. Clone vào thư mục tạm NGOÀI repo (đã clone rồi thì dùng lại, gán d vào thư mục cha của nó):
    d=$(mktemp -d)
