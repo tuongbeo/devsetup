@@ -33,7 +33,29 @@ flowchart LR
   C --> D[Nạp quy tắc và cổng chặn]
 ```
 
-### 3. Khi Claude push
+### 3. Luồng làm việc của dev
+
+```mermaid
+flowchart TD
+  S{Loại việc?}
+  S -->|Feature mới| F1["Gõ /superpowers:brainstorming"]
+  F1 --> F2[Chốt thiết kế và plan]
+  F2 --> F3[Code theo TDD]
+  S -->|Bugfix| B1["Gõ /superpowers:systematic-debugging"]
+  B1 --> B2[Tìm nguyên nhân gốc]
+  B2 --> B3[Viết test tái hiện rồi sửa]
+  S -->|Hotfix| H1[Nói rõ là hotfix]
+  H1 --> H2[Sửa nhỏ nhất, kèm test tái hiện]
+  F3 --> R[Review theo độ lớn diff]
+  B3 --> R
+  H2 --> R
+  R --> P[Bạn đồng ý, Claude push và tạo PR]
+  P -->|Hotfix| D[Bạn đồng ý deploy, ghi việc còn nợ]
+```
+
+Làm trên nhánh riêng. Chi tiết: [sử dụng](docs/usage.md).
+
+### 4. Khi Claude push
 
 ```mermaid
 flowchart TD
