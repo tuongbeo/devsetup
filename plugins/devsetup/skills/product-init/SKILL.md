@@ -15,7 +15,7 @@ Bước này không viết code ứng dụng.
 - Việc PO phải tự làm thì hướng dẫn từng bước.
 
 ## Các bước
-1. Lấy mô tả sản phẩm. Chưa có thì hỏi, không tự bịa. Repo đã có code hoặc tài liệu thì đọc trước.
+1. Lấy mô tả sản phẩm. Chưa có thì hỏi, không tự bịa. Repo đã có code hoặc tài liệu thì đọc trước (mục "Subagent").
 2. Đọc `.claude/product-init-answers.md` nếu có: đó là câu trả lời của phiên trước, không hỏi lại.
 3. Hỏi theo `questions.md` (cùng thư mục với file này), câu mức độ hỏi đầu tiên.
    - Mỗi vòng tối đa 3 câu, single hoặc multiple choice, đáp án soạn từ chính mô tả của PO.
@@ -24,10 +24,22 @@ Bước này không viết code ứng dụng.
    - Câu đã có câu trả lời trong mô tả hoặc repo thì bỏ.
    - Sau mỗi vòng ghi câu trả lời vào `.claude/product-init-answers.md`. Không commit file này.
 4. Đề xuất stack và chia MVP. Tóm tắt toàn bộ, PO sửa và duyệt.
-5. Sinh sáu file dưới đây, cho PO xem, rồi xoá `.claude/product-init-answers.md`.
+5. Sinh sáu file dưới đây, cho một subagent review (mục "Subagent"), sửa lỗi, cho PO xem, rồi xoá
+   `.claude/product-init-answers.md`.
 
 PO dán key, mật khẩu hay token vào chat: không ghi vào bất kỳ file nào, nhắc PO đổi key đó và đặt key mới
 vào secret của environment.
+
+## Subagent
+Subagent không hỏi được PO: phỏng vấn và duyệt luôn do bạn làm.
+
+- Repo đã có code: trước khi phỏng vấn, giao một subagent (model `sonnet`) chỉ đọc code, trả về stack, tính năng
+  đã có, lệnh chạy và test, kèm file làm dẫn chứng.
+- Sinh xong sáu file, trước khi cho PO xem: giao một subagent mới (model `opus`) review. Chỉ đưa cho nó sáu file và
+  câu trả lời của PO. Nó tìm: tiêu chí không kiểm được, mâu thuẫn, phụ thuộc sai trong roadmap, giả định không gắn
+  nhãn, thiếu trạng thái lỗi, rủi ro dữ liệu. Mỗi lỗi phải có dẫn chứng. Nó không thêm tính năng, không sửa file.
+- Bạn sửa lỗi có dẫn chứng. Chỗ cần PO quyết thì hỏi, tối đa một vòng 3 câu. Review một lần.
+- Không có tool subagent hoặc model không dùng được: tự làm theo các gạch đầu dòng trên và nói rõ trong báo cáo.
 
 ## Sáu file
 File đã có thì giữ nguyên nội dung cũ; hỏi PO một lần, sau khi PO duyệt tóm tắt, rồi mới bổ sung. Nội dung cũ
