@@ -81,6 +81,7 @@ assert "origin/develop" in skill
 assert "gh release create" in release
 assert "localhost" in read("plugins/devsetup/rules-subagent.md")
 
+assert "vào `develop` bằng PR riêng" in flat
 
 # subagent nhận rules rút gọn qua additionalContext
 def subagent_context(plugin, **env):

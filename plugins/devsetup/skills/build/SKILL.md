@@ -54,6 +54,8 @@ mục khác theo "Giai đoạn 1" của quy trình giao diện, gửi screenshot
 ## Vòng lặp một MVP
 Duyệt spec, duyệt screenshot, ghi nghiệm thu: commit và push trước mỗi lần dừng và ngay sau khi được duyệt, để
 session sau không hỏi lại.
+Dòng `Nghiệm thu:` và thay đổi roadmap đã duyệt đưa vào `develop` bằng PR riêng (merge theo bước 5), trước khi bắt
+đầu MVP kế hoặc kết thúc lượt chạy.
 
 1. **Spec:** dùng superpowers:brainstorming, đầu vào là các mục của MVP trong roadmap và `PRODUCT.md`, không hỏi lại
    điều đã có. Lưu ở `docs/superpowers/specs/`, **dừng chờ người dùng duyệt**, ghi đường dẫn vào roadmap.
