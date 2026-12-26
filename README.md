@@ -84,7 +84,8 @@ Chạy được từ cloud session, kể cả app Claude trên điện thoại.
 [repo đã có cấu hình](docs/install.md#repo-đã-có-cấu-hình).
 
 **Từ ý tưởng tới sản phẩm:** [prompt cài](docs/install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) hỏi bạn về sản phẩm
-và sinh hồ sơ. Merge PR, mở session mới, gõ `/devsetup:build`. Xem [sử dụng](docs/usage.md). Chỉ Cách A.
+và sinh hồ sơ. Merge PR, mở session mới, gõ `/devsetup:build`; muốn đưa tới người dùng thì gõ
+`/devsetup:release`. Xem [sử dụng](docs/usage.md). Chỉ Cách A.
 
 Sản phẩm có giao diện cần thêm `--ui`, xem [chọn profile](docs/install.md#chọn-profile).
 

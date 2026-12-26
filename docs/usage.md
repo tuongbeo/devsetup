@@ -7,11 +7,18 @@ Về [README](../README.md).
 | Lệnh | Việc |
 |---|---|
 | `/devsetup:product-init` | Phỏng vấn, sinh hoặc cập nhật hồ sơ: `PRODUCT.md`, roadmap, checklist, architecture, decisions. [Prompt cài](install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) đã chạy bước này một lần |
-| `/devsetup:build` | Tự làm MVP hiện tại theo `docs/roadmap.md`, rồi tạo một PR để bạn thử và merge |
+| `/devsetup:build` | Làm MVP kế tiếp: bạn duyệt spec, Claude code theo TDD, merge vào `develop`; lần chạy sau bạn nghiệm thu, đưa feedback rồi mới sang MVP mới |
+| `/devsetup:build 3` | Như trên cho MVP 3, khi các phụ thuộc đã xong |
+| `/devsetup:build all` | Duyệt toàn bộ spec một lần, làm mọi MVP, nghiệm thu ở cuối |
+| `/devsetup:release` | Tạo PR `develop` → nhánh mặc định; bạn đồng ý thì merge và deploy |
 
-Khi chạy `build`, Claude tự push nhánh `mvp-<n>` sau khi review và chỉ hỏi về tiền, key, pháp lý, deploy,
-xoá dữ liệu hoặc đổi phạm vi. Session dừng giữa chừng thì gõ lại lệnh, tiến độ nằm trong roadmap.
-Muốn đổi sản phẩm hay thêm luật thì nói bằng lời, Claude sửa đúng file.
+Luồng mỗi MVP: superpowers `brainstorming` (spec) → `writing-plans` → `subagent-driven-development` (TDD) →
+review của devsetup → PR vào `develop`, CI xanh thì merge. Sản phẩm có giao diện luôn dừng để bạn duyệt khung giao
+diện trước. `develop` được tạo ở lần `build` đầu. Tốn nhiều token hơn làm trực tiếp vì mỗi task có subagent riêng.
+
+Ngoài các điểm duyệt, Claude chỉ hỏi về tiền, key, pháp lý, deploy, xoá dữ liệu hoặc đổi phạm vi. Session dừng giữa
+chừng thì gõ lại lệnh, tiến độ nằm trong roadmap. Claude merge vào `develop` chỉ dựa trên quy tắc; muốn chặn cứng
+nhánh mặc định thì bật branch protection trên GitHub.
 
 ## Gọi skill (cần plugin superpowers)
 

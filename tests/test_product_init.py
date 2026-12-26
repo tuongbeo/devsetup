@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Chạy: python3 tests/test_product_init.py"""
+import json
+import os
 import pathlib
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -49,3 +52,52 @@ for text in ("--no-merged", "Không bắt đầu MVP kế", "trạng thái PR"):
     assert text in " ".join(build.split()), text
 maintenance = read("docs/maintenance.md")
 assert "test_product_init.py" in maintenance
+
+
+# luồng SDD: hai chế độ, chọn MVP, nghiệm thu, develop, điểm dừng khung giao diện
+flat = " ".join(build.split())
+for text in ("$ARGUMENTS", "`all`", "superpowers:brainstorming", "superpowers:writing-plans",
+             "superpowers:subagent-driven-development", "develop", "CI", "Nghiệm thu", "M0",
+             "Không gọi superpowers:finishing-a-development-branch", "phụ thuộc"):
+    assert text in flat, text
+assert "prototype" not in flat
+for text in ("M0 Khung giao diện", ".xcodeproj", "Gradle", "Nghiệm thu:"):
+    assert text in skill, text
+
+release = read("plugins/devsetup/skills/release/SKILL.md")
+assert release.startswith("---\nname: release\n")
+assert "disable-model-invocation: true" in release.split("---")[1]
+for text in ("develop", "rollback", "đồng ý", "docs/architecture.md", "review-gate.py"):
+    assert text in release, text
+assert "/devsetup:release" in rules and "develop" in rules and "/devsetup:release" in usage
+assert "Không chờ tôi duyệt screenshot khung" not in read("plugins/devsetup-ui/rules-ui.md")
+
+for text in ("PR của MVP trước còn mở", "Nghiệm thu ở cuối", "commit và push trước mỗi lần dừng", "`[~]`, đường dẫn spec",
+             "cả `push` vào `develop`", "merge commit", "so với `origin/develop`", "không giữ chân",
+             "thiếu dòng này coi là `chưa`", "của MVP khác"):
+    assert text in flat, text
+assert "Hotfix" in rules.split("## Release")[1].split("##")[0]
+assert "origin/develop" in skill
+assert "gh release create" in release
+assert "localhost" in read("plugins/devsetup/rules-subagent.md")
+
+
+# subagent nhận rules rút gọn qua additionalContext
+def subagent_context(plugin, **env):
+    root = ROOT / "plugins" / plugin
+    hooks = json.loads((root / "hooks" / "hooks.json").read_text())["hooks"]["SubagentStart"]
+    out = subprocess.run(["bash", "-c", hooks[0]["hooks"][0]["command"]], capture_output=True, text=True,
+                         check=True, env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(root), **env}).stdout
+    if not out:
+        return ""
+    spec = json.loads(out)["hookSpecificOutput"]
+    assert spec["hookEventName"] == "SubagentStart"
+    return spec["additionalContext"]
+
+
+core = subagent_context("devsetup")
+for text in ("TDD", "không push", "deploy"):
+    assert text in core, text
+web = subagent_context("devsetup-ui", DEVSETUP_UI="web")
+assert "shadcn" in web and "SwiftUI" not in web
+assert subagent_context("devsetup-ui", DEVSETUP_UI="") == ""

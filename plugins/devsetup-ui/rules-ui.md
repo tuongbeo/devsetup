@@ -15,8 +15,7 @@ WCAG 2.2 AA > quy ước của platform (HIG, Material 3) > mô tả brand của
 Đổi giao diện bằng theme và variant, không chép ra component mới.
 
 ## Khi tôi chạy `/devsetup:build`
-Không chờ tôi duyệt screenshot khung và component tự viết: ghi lý do vào `docs/decisions.md` rồi làm tiếp,
-tôi xem khi bàn giao.
+Khung giao diện (Giai đoạn 1) vẫn dừng chờ tôi duyệt. Sau đó, component tự viết thì không chờ duyệt: ghi lý do vào `docs/decisions.md`, tôi xem khi nghiệm thu.
 
 ## Giai đoạn 1: khung giao diện (sản phẩm mới)
 1. Chốt phạm vi và danh sách màn hình.

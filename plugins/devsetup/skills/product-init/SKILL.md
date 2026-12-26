@@ -32,7 +32,8 @@ vào secret của environment.
 ## Sáu file
 File đã có thì giữ nguyên nội dung cũ; hỏi PO một lần, sau khi PO duyệt tóm tắt, rồi mới bổ sung. Nội dung cũ
 mâu thuẫn với câu trả lời mới thì hỏi PO bên nào đúng và ghi chú bên còn lại là đã thay, không xoá.
-Chạy ngoài prompt cài thì commit sáu file trên nhánh riêng.
+Chạy ngoài prompt cài thì commit sáu file trên nhánh riêng. Đã có `origin/develop` thì tạo nhánh đó từ
+`origin/develop` (đọc hồ sơ ở đó) và mở PR vào `develop`.
 
 Trong `PRODUCT.md`, mỗi mục (heading) ghi nguồn: `[PO]` PO trả lời; `[Đề xuất]` bạn đề xuất, gồm cả câu PO
 chọn "Chưa biết, đề xuất giúp"; `[Giả định]` bạn suy ra, PO chưa xác nhận; `[Còn thiếu]` PO bỏ qua.
@@ -64,7 +65,10 @@ không có giao diện thì bỏ mục này.
 
 ### `docs/roadmap.md`
 Mỗi MVP là `## MVP n: <mục tiêu>`, mục xếp theo: nền tảng, tính năng chính, tính năng bổ sung, trải nghiệm,
-phát hành (chỉ chuẩn bị; deploy là việc riêng, cần PO đồng ý). MVP 1 là phần nhỏ nhất dùng được. Mỗi mục đủ rõ để làm mà không phải hỏi:
+phát hành (chỉ chuẩn bị; deploy là việc riêng, cần PO đồng ý). MVP 1 là phần nhỏ nhất dùng được. Mỗi mục đủ rõ để làm mà không phải hỏi.
+
+Ngay dưới mỗi heading MVP có một dòng `Nghiệm thu: chưa`. Sản phẩm có giao diện thì mục đầu tiên của MVP 1 là
+`M0 Khung giao diện` (người dùng xem và duyệt screenshot), các mục có màn hình phụ thuộc nó.
 
 ```markdown
 - [ ] M1-03 Chuyển tiền giữa hai tài khoản
@@ -86,9 +90,11 @@ Chép đủ các luật sau, thêm luật riêng của sản phẩm nếu PO nê
   được, hiện một lần, mở lại được, dùng chung một component.
 - Đạt WCAG 2.2 AA.
 - Input từ ngoài được kiểm tra; secret không nằm trong repo.
+- App iOS, Android: repo có project mở được (`.xcodeproj` cho iOS, Gradle project cho Android) và build ra bản
+  cài được.
 ```
 
-Sản phẩm không có giao diện thì bỏ các luật về màn hình.
+Sản phẩm không có giao diện thì bỏ các luật về màn hình; không phải app mobile thì bỏ luật iOS, Android.
 
 ### `docs/architecture.md`
 Stack và lý do, cấu trúc thư mục dự kiến, lệnh chạy và test, constraint, dịch vụ ngoài và tên biến chứa key

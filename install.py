@@ -41,8 +41,8 @@ def vendor(claude_dir, script_dir, rules_dir):
     plugin = ROOT / "plugins" / "devsetup"
     gate = f"{script_dir}/hooks/review-gate.py"
     rules = (plugin / "rules.md").read_text().replace("__GATE__", f"{rules_dir}/hooks/review-gate.py")
-    # bản chép thẳng không cài được profile giao diện nên bỏ mục này
-    rules = re.sub(r"## Giao diện\n.*?(?=\n## )\n", "", rules, flags=re.S)
+    # bản chép thẳng không có profile giao diện và skill release nên bỏ hai mục này
+    rules = re.sub(r"## (Giao diện|Release)\n.*?(?=\n## )\n", "", rules, flags=re.S)
     rules += "\nSkill nào ở bảng trên chưa cài thì dùng `code-review` có sẵn và ghi rõ đã bỏ qua gì.\n\n"
     rules += (plugin / "rules-background.md").read_text()
 
