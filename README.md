@@ -83,6 +83,9 @@ Chạy được từ cloud session, kể cả app Claude trên điện thoại.
 **Repo cũ:** không chép đè, `.claude/settings.json` có sẵn sẽ mất. Xem
 [repo đã có cấu hình](docs/install.md#repo-đã-có-cấu-hình).
 
+**Từ ý tưởng tới sản phẩm:** [prompt cài](docs/install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) hỏi bạn về sản phẩm
+và sinh hồ sơ. Merge PR, mở session mới, gõ `/devsetup:build`. Xem [sử dụng](docs/usage.md). Chỉ Cách A.
+
 Sản phẩm có giao diện cần thêm `--ui`, xem [chọn profile](docs/install.md#chọn-profile).
 
 Trước khi cài trên cloud, xem [điều kiện](docs/install.md#điều-kiện-trên-cloud).

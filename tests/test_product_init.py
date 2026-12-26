@@ -33,3 +33,9 @@ for text in ("docs/roadmap.md", "docs/checklist.md", "docs/decisions.md", "git l
 rules = read("plugins/kit/rules.md")
 assert "/devsetup:build" in rules and "docs/checklist.md" in rules
 assert "/devsetup:build" in read("plugins/kit-ui/rules-ui.md")
+
+install = read("docs/install.md")
+assert "$d/devsetup/plugins/kit/skills/product-init/SKILL.md" in install
+assert "Sản phẩm tôi muốn làm:" in install
+usage = read("docs/usage.md")
+assert "/devsetup:product-init" in usage and "/devsetup:build" in usage

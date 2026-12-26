@@ -117,14 +117,18 @@ Cloud lưu lại máy đã setup. Muốn cài lại ngay (tải lỗi, kit mới
 Mở agent tại repo cần cài rồi dán:
 
 ```text
-Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại. Tự làm hết các bước, chỉ dừng khi có lỗi hoặc xung đột.
+Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại và lập hồ sơ sản phẩm. Tự làm các bước; chỉ dừng để hỏi tôi ở bước phỏng vấn sản phẩm, hoặc khi có lỗi hay xung đột.
 
-1. Kiểm tra: đang ở gốc git repo; có git, python3, node. Thiếu thì báo và dừng. Hỏi tôi sản phẩm có giao diện không, trên platform nào (web, ios, android). Có thì thêm --ui <platform> vào lệnh installer ở bước 4; không thì bỏ qua.
+Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống thì agent hỏi>
+
+1. Kiểm tra: đang ở gốc git repo; có git, python3, node. Thiếu thì báo và dừng.
 2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn (installer tự đổi mục "dev-kit" cũ sang "devsetup").
 3. Tạo nhánh riêng từ nhánh mặc định: chore/claude-devsetup.
-4. Clone vào thư mục tạm NGOÀI repo rồi chạy installer:
+4. Clone vào thư mục tạm NGOÀI repo:
    d=$(mktemp -d)
    git clone --depth 1 https://github.com/tuongbeo/devsetup "$d/devsetup"
+   Đọc $d/devsetup/plugins/kit/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
+   Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui <platform> nếu sản phẩm có giao diện (web, ios, android):
    python3 "$d/devsetup/install.py" "$PWD"
    Installer báo "bản chép thẳng" thì chạy lại với --cloud. Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
 5. Kiểm tra (bản --cloud: thay hai mục đầu bằng việc có đủ .claude/settings.json với hook PreToolUse, .claude/hooks/review-gate.py, .claude/rules/devsetup.md, rồi bỏ qua bước 6):
@@ -138,8 +142,8 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
    python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done
    claude plugin list
    Nếu là cloud session thì bỏ qua: hook sẽ tự cài khi mở session mới.
-7. Chỉ `git add` đúng các file installer đã ghi (và .gitignore nếu đã sửa), không add cả thư mục .claude/ hay settings.local.json. Tôi đồng ý cho push nhánh này và tạo draft PR. Không merge, không push vào nhánh mặc định.
-8. Báo cáo: file đã thay đổi, plugin cài lỗi, link PR, việc tôi còn phải làm.
+7. Chỉ `git add` đúng các file installer đã ghi (và .gitignore nếu đã sửa) cùng các file hồ sơ: PRODUCT.md, docs/roadmap.md, docs/checklist.md, docs/architecture.md, docs/decisions.md, .claude/rules/project.md. Không add cả thư mục .claude/ hay settings.local.json. Tôi đồng ý cho push nhánh này và tạo draft PR. Không merge, không push vào nhánh mặc định.
+8. Báo cáo: file đã thay đổi, plugin cài lỗi, link PR. Hướng dẫn tôi từng bước để merge PR, mở session mới và gõ /devsetup:build (bản --cloud không có lệnh này, nói rõ). Rồi dừng, không viết code ứng dụng.
 ```
 
 Sau đó merge PR và mở session mới để plugin được nạp.
