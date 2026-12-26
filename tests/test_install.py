@@ -64,6 +64,16 @@ copied = old / ".claude" / "hooks" / "session-start.sh"
 assert copied.read_bytes() == (ROOT / ".claude" / "hooks" / "session-start.sh").read_bytes()
 assert os.access(copied, os.X_OK)
 
+# hook khởi động có sẵn khác nội dung: dừng trước khi ghi bất cứ file nào
+own = tmp / "own"
+(own / ".claude" / "hooks").mkdir(parents=True)
+(own / ".claude" / "settings.json").write_text("{}")
+(own / ".claude" / "hooks" / "session-start.sh").write_text("echo riêng\n")
+r = run("python3", str(ROOT / "install.py"), str(own), "--repo", "o/r")
+assert r.returncode != 0 and "session-start.sh" in r.stderr, r.stderr
+assert (own / ".claude" / "settings.json").read_text() == "{}"
+assert (own / ".claude" / "hooks" / "session-start.sh").read_text() == "echo riêng\n"
+
 # mỗi plugin của repo nằm đúng thư mục trùng tên, không còn tên cũ
 for e in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]:
     if isinstance(e["source"], str):

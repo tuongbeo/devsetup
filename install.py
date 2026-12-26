@@ -107,6 +107,11 @@ def main():
 
     if (a.project / ".claude" / "rules" / "devsetup.md").exists():
         ap.error("project đang dùng bản chép thẳng, chạy lại với --cloud")
+    hook = a.project / HOOK
+    source_hook = (ROOT / HOOK).read_bytes()
+    if hook.exists() and hook.read_bytes().replace(b"\r\n", b"\n") != source_hook.replace(b"\r\n", b"\n"):
+        ap.error(f"{hook} đã có và khác bản của devsetup, chưa ghi file nào. Nếu là hook riêng, đổi tên và đăng ký "
+                 "lại trong settings.json; nếu là bản devsetup cũ, xoá nó. Rồi chạy lại.")
     target = a.project / ".claude" / "settings.json"
     settings = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -155,9 +160,8 @@ def main():
             print(f"Đổi {key}: {old} -> {enabled[key]}")
     target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    hook = a.project / HOOK
     hook.parent.mkdir(exist_ok=True)
-    hook.write_bytes((ROOT / HOOK).read_bytes())
+    hook.write_bytes(source_hook)
     hook.chmod(0o755)
     print(f"Đã ghi {target}. Xem lại rồi commit thư mục .claude/.")
 

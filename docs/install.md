@@ -44,7 +44,7 @@ Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt c
 | Repo đang có | Cách làm |
 |---|---|
 | Chưa có `.claude/settings.json` | [Cài tay](../README.md#cài-tay), từ bước 2 |
-| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` trước khi merge |
+| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi` trước khi merge. Đã có `.claude/hooks/session-start.sh` khác bản devsetup thì installer dừng, không ghi gì |
 | Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
 | `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |
 
@@ -73,7 +73,7 @@ Sản phẩm có giao diện thì thêm `--ui`:
 python3 devsetup/install.py /đường/dẫn/project --ui web
 ```
 
-1. Xem lại các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` mà installer in ra.
+1. Xem lại các dòng `Đổi` mà installer in ra.
 2. Commit thư mục `.claude/` của project.
 3. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục, cài plugin khi được hỏi.
 
@@ -116,32 +116,31 @@ Cloud lưu lại máy đã setup. Muốn cài lại ngay (tải lỗi, devsetup 
 Mở agent tại repo cần cài rồi dán:
 
 ```text
-Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại và lập hồ sơ sản phẩm. Tự làm các bước; chỉ dừng để hỏi tôi ở bước phỏng vấn sản phẩm, hoặc khi có lỗi hay xung đột.
+Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào repo hiện tại và lập hồ sơ sản phẩm. Tự làm các bước; chỉ dừng để hỏi tôi ở bước phỏng vấn sản phẩm, hoặc khi có lỗi hay xung đột. Thông tin nào cần ở tôi (kể cả mô tả sản phẩm) thì hỏi, không đoán.
 
-Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống thì agent hỏi>
-
-1. Kiểm tra: đang ở gốc git repo; có git, python3, node. Thiếu thì báo và dừng.
-2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn.
-3. Tạo nhánh riêng từ nhánh mặc định: chore/claude-devsetup.
-4. Clone vào thư mục tạm NGOÀI repo:
+1. Kiểm tra: đang ở gốc git repo có ít nhất một commit; có git, python3, node (không phải cloud thì thêm claude). Thiếu thì chỉ cách xử lý và dừng.
+2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn. Đã có marketplace devsetup trỏ nguồn khác thì truyền --repo hoặc --path tương ứng. Đã đủ sáu file hồ sơ thì không phỏng vấn lại.
+3. Tạo nhánh chore/claude-devsetup từ origin/develop nếu có, không thì từ nhánh mặc định; PR vào chính nhánh gốc đó. Nhánh đã tồn tại thì hỏi tôi dùng tiếp hay đặt tên khác. Session chỉ cho push một nhánh chỉ định thì dùng nhánh đó.
+4. Clone vào thư mục tạm NGOÀI repo (đã clone rồi thì dùng lại, gán d vào thư mục cha của nó):
    d=$(mktemp -d)
    git clone --depth 1 https://github.com/tuongbeo/devsetup "$d/devsetup"
    Đọc $d/devsetup/plugins/devsetup/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
-   Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui <platform> nếu sản phẩm có giao diện (web, ios, android):
+   Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui kèm danh sách platform (web, ios, android) nếu sản phẩm có giao diện; chưa rõ platform thì hỏi tôi:
    python3 "$d/devsetup/install.py" "$PWD"
-   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
+   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "CẢNH BÁO". Installer báo session-start.sh khác bản devsetup thì cho tôi xem khác biệt và hỏi, không tự xoá.
 5. Kiểm tra (bản --cloud: thay hai mục đầu bằng việc có đủ .claude/settings.json với hook PreToolUse, .claude/hooks/review-gate.py, .claude/rules/devsetup.md, rồi bỏ qua bước 6):
    - .claude/settings.json là JSON hợp lệ, có marketplace devsetup và hook SessionStart.
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
-   - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh .claude/rules/project.md` không in gì. Nếu có in, sửa .gitignore vừa đủ để các file đó được commit.
+   - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh .claude/rules/project.md PRODUCT.md docs/roadmap.md docs/checklist.md docs/architecture.md docs/decisions.md` không in gì. Nếu có in, sửa .gitignore vừa đủ để các file đó được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
    claude plugin marketplace add tuongbeo/devsetup
    claude plugin marketplace list   # không thấy devsetup thì dừng và báo
-   python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done
+   python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on and p.endswith("@devsetup")]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done
    claude plugin list
+   Plugin đang bật từ nguồn khác: liệt kê, không tự cài.
    Nếu là cloud session thì bỏ qua: hook sẽ tự cài khi mở session mới.
-7. Chỉ `git add` đúng các file installer đã ghi (và .gitignore nếu đã sửa) cùng các file hồ sơ: PRODUCT.md, docs/roadmap.md, docs/checklist.md, docs/architecture.md, docs/decisions.md, .claude/rules/project.md. Không add cả thư mục .claude/ hay settings.local.json. Tôi đồng ý cho push nhánh này và tạo draft PR. Không merge, không push vào nhánh mặc định.
-8. Báo cáo: file đã thay đổi, plugin cài lỗi, link PR. Hướng dẫn tôi từng bước để merge PR, mở session mới và gõ /devsetup:build (bản --cloud không có lệnh này, nói rõ). Rồi dừng, không viết code ứng dụng.
+7. Chỉ `git add` đúng các file installer đã ghi (và .gitignore nếu đã sửa) cùng các file hồ sơ: PRODUCT.md, docs/roadmap.md, docs/checklist.md, docs/architecture.md, docs/decisions.md, .claude/rules/project.md. Không add cả thư mục .claude/ hay settings.local.json. Tôi đồng ý cho push nhánh này và tạo draft PR. Không merge, không push vào nhánh mặc định. Không push hoặc không tạo được PR: giữ commit, báo lỗi và đưa lệnh hoặc link để tôi tự làm.
+8. Báo cáo: file đã thay đổi, plugin cài lỗi, link PR. Hướng dẫn tôi từng bước để merge PR, (máy local: pull nhánh đã merge,) mở session mới và gõ /devsetup:build (bản --cloud không có lệnh này, nói rõ). Rồi dừng, không viết code ứng dụng.
 ```
 
 Sau đó merge PR và mở session mới để plugin được nạp.

@@ -41,6 +41,8 @@ Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill 
 2. **Từng feature:** phân cỡ S, M, L; cổng kiểm tăng theo cỡ.
 3. **Trước release:** `impeccable` critique và audit toàn app. Không có bước test với người thật.
 
+Bốn skill chỉ bạn gọi được, Claude đề nghị khi cần: `prototype`, `learn-taste`, `pick-ui-library`, `review-animations`.
+
 ## Review trước khi push
 
 | Thay đổi | Claude chạy |
@@ -54,6 +56,8 @@ Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill 
 
 *Nhạy cảm:* auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.
 Bản đầy đủ: [`plugins/devsetup/rules.md`](../plugins/devsetup/rules.md).
+
+PR mới từ 50 dòng hoặc nhạy cảm còn được chạy `/code-review:code-review <PR>`.
 
 Review xong, Claude đánh dấu `HEAD` bằng `review-gate.py mark` rồi mới push. Commit thêm thì phải đánh dấu lại.
 
