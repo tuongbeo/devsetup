@@ -6,7 +6,7 @@ Về [README](../README.md).
 
 | Lệnh | Việc |
 |---|---|
-| `/devsetup:product-init` | Phỏng vấn, sinh hoặc cập nhật hồ sơ: `PRODUCT.md`, roadmap, checklist, architecture, decisions. [Prompt cài](install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) đã chạy bước này một lần |
+| `/devsetup:product-init` | Phỏng vấn, sinh hoặc cập nhật hồ sơ: `PRODUCT.md`, roadmap, checklist, architecture, decisions. Một subagent review hồ sơ trước khi bạn duyệt. [Prompt cài](install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) đã chạy bước này một lần |
 | `/devsetup:build` | Làm MVP kế tiếp: bạn duyệt spec, Claude code theo TDD, merge vào `develop`; lần chạy sau bạn nghiệm thu, đưa feedback rồi mới sang MVP mới |
 | `/devsetup:build 3` | Như trên cho MVP 3, khi các phụ thuộc đã xong |
 | `/devsetup:build all` | Duyệt toàn bộ spec một lần, làm mọi MVP, nghiệm thu ở cuối |
@@ -41,6 +41,8 @@ Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill 
 2. **Từng feature:** phân cỡ S, M, L; cổng kiểm tăng theo cỡ.
 3. **Trước release:** `impeccable` critique và audit toàn app. Không có bước test với người thật.
 
+Bốn skill chỉ bạn gọi được, Claude đề nghị khi cần: `prototype`, `learn-taste`, `pick-ui-library`, `review-animations`.
+
 ## Review trước khi push
 
 | Thay đổi | Claude chạy |
@@ -54,6 +56,8 @@ Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill 
 
 *Nhạy cảm:* auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.
 Bản đầy đủ: [`plugins/devsetup/rules.md`](../plugins/devsetup/rules.md).
+
+PR mới từ 50 dòng hoặc nhạy cảm còn được chạy `/code-review:code-review <PR>`.
 
 Review xong, Claude đánh dấu `HEAD` bằng `review-gate.py mark` rồi mới push. Commit thêm thì phải đánh dấu lại.
 

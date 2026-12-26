@@ -3,6 +3,7 @@
 import json
 import os
 import pathlib
+import re
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -22,6 +23,12 @@ for text in ("PRODUCT.md", "docs/roadmap.md", "docs/checklist.md", "docs/archite
              "[PO]", "[Đề xuất]", "[Giả định]", "[Còn thiếu]", "[ ]", "[~]", "[x]", "[!]", "secret"):
     assert text in skill, text
 assert "Success Metrics" not in skill
+# subagent: đọc code, review độc lập, có fallback; review xong mới xoá file câu trả lời
+sub = skill.split("## Subagent")[1].split("\n## ")[0]
+for text in ("`sonnet`", "`opus`", "không thêm tính năng", "không sửa file", "Review một lần", "không dùng được"):
+    assert text in " ".join(sub.split()), text
+flat_skill = " ".join(skill.split())
+assert flat_skill.index("subagent review") < flat_skill.index("xoá `.claude/product-init-answers.md`")
 for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web app, admin", "Mobile",
              "API, backend", "CLI, library", "AI agent, MCP", "key"):
     assert text in questions, text
@@ -39,7 +46,10 @@ assert "/devsetup:build" in read("plugins/devsetup-ui/rules-ui.md")
 
 install = read("docs/install.md")
 assert "$d/devsetup/plugins/devsetup/skills/product-init/SKILL.md" in install
-assert "Sản phẩm tôi muốn làm:" in install
+# prompt người dùng dán không có chỗ phải điền tay
+for doc in ("README.md", "docs/install.md"):
+    for block in read(doc).split("```text\n")[1:]:
+        assert not re.search(r"<[^<>\n]+>", block.split("```")[0]), doc
 usage = read("docs/usage.md")
 assert "/devsetup:product-init" in usage and "/devsetup:build" in usage
 
