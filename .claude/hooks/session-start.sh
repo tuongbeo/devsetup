@@ -28,7 +28,7 @@ while read -r kind value; do
 done <<<"$list"
 
 if ((${#failed[@]})); then
-  emit "devsetup: cài lỗi ${failed[*]}. Lỗi ở kit@devsetup thì cổng chặn push đang tắt."
+  emit "devsetup: cài lỗi ${failed[*]}. Lỗi ở devsetup@devsetup thì cổng chặn push đang tắt."
 else
   emit "devsetup: đã cài đủ plugin"
 fi

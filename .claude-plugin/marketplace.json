@@ -5,9 +5,15 @@
   },
   "plugins": [
     {
-      "name": "kit",
+      "name": "devsetup",
       "source": "./plugins/kit",
       "description": "Quy tắc review và an toàn, cổng chặn push"
+    },
+    {
+      "name": "kit",
+      "source": "./plugins/kit",
+      "category": "alias",
+      "description": "Tên cũ của devsetup, chỉ cho repo đã cài. Đừng cài mới."
     },
     {
       "name": "superpowers",

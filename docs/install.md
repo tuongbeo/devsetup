@@ -85,7 +85,7 @@ claude plugin marketplace add tuongbeo/devsetup
 ```
 
 ```bash
-claude plugin install kit@devsetup --scope project
+claude plugin install devsetup@devsetup --scope project
 ```
 
 Lặp lại lệnh `install` cho các plugin còn lại đang bật trong `enabledPlugins`.

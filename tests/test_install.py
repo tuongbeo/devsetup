@@ -65,7 +65,8 @@ text = (old / ".claude" / "settings.json").read_text()
 assert "dev-kit" not in text, text
 new = json.loads(text)
 assert list(new["extraKnownMarketplaces"]) == ["devsetup"]
-assert new["enabledPlugins"]["kit@devsetup"] is True
+assert new["enabledPlugins"]["devsetup@devsetup"] is True
+assert "kit@devsetup" not in new["enabledPlugins"]
 assert new["enabledPlugins"]["playwright@devsetup"] is False
 assert len(new["hooks"]["SessionStart"]) == 1
 assert "context7@devsetup" not in new["enabledPlugins"]
@@ -82,8 +83,19 @@ stub.mkdir()
 r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUDE_CODE_REMOTE": "true",
                                   "CLAUDE_PROJECT_DIR": str(old)})
 calls = log.read_text()
-assert "marketplace add o/r" in calls and "install kit@devsetup" in calls, calls + r.stdout
+assert "marketplace add o/r" in calls and "install devsetup@devsetup" in calls, calls + r.stdout
 assert "playwright@devsetup" not in calls, calls
+# repo đã cài tên kit: đổi tên, giữ lựa chọn tắt, không bật alias
+ren = tmp / "ren"
+(ren / ".claude").mkdir(parents=True)
+(ren / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {"kit@devsetup": False}}))
+assert run("python3", str(KIT / "install.py"), str(ren), "--repo", "o/r").returncode == 0
+on = json.loads((ren / ".claude" / "settings.json").read_text())["enabledPlugins"]
+assert on["devsetup@devsetup"] is False and "kit@devsetup" not in on, on
+market = json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text())
+entries = {e["name"]: e for e in market["plugins"]}
+assert entries["kit"]["source"] == entries["devsetup"]["source"] and entries["kit"]["category"] == "alias"
+assert json.loads((KIT / "plugins/kit/.claude-plugin/plugin.json").read_text())["name"] == "devsetup"
 # profile: mặc định không có plugin ui, --ui thì cộng thêm
 def install(target, *args):
     return run("python3", str(KIT / "install.py"), str(target), "--repo", "o/r", *args)

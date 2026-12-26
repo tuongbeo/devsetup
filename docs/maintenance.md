@@ -22,6 +22,11 @@ Làm đúng thứ tự:
 2. Máy local, sau khi mọi repo đã chuyển: `claude plugin marketplace remove dev-kit`, rồi `add` lại và cài.
    Lệnh `remove` xoá luôn các mục `dev-kit` trong settings của project đang đứng, nên không chạy trước bước 1.
 
+### Đang dùng plugin tên `kit`
+
+Plugin `kit` đã đổi thành `devsetup`. Chạy lại `install.py` trên từng repo rồi commit. Repo chưa chạy vẫn cài
+được nhờ entry `kit` trong marketplace. Entry này sẽ gỡ khi mọi repo đã chuyển.
+
 ## Phát triển kit
 
 ```bash

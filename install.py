@@ -25,6 +25,7 @@ UPSTREAM = {
 UI_PLATFORMS = ("web", "ios", "android")
 HOOK = ".claude/hooks/session-start.sh"
 OLD_NAME = "dev-kit"
+RENAMED = {"kit": "devsetup"}  # plugin đã đổi tên
 
 
 def origin_repo():
@@ -121,8 +122,10 @@ def main():
     markets.pop(OLD_NAME, None)
     markets[name] = {"source": source}
     enabled = settings.setdefault("enabledPlugins", {})
-    for key in [k for k in enabled if k.endswith(f"@{OLD_NAME}")]:
+    outdated = {f"{p}@{name}" for p in RENAMED}
+    for key in [k for k in enabled if k.endswith(f"@{OLD_NAME}") or k in outdated]:
         plugin, on = key.split("@")[0], enabled.pop(key)
+        plugin = RENAMED.get(plugin, plugin)
         if plugin not in {p["name"] for p in market["plugins"]}:
             print(f"Bỏ {key}: kit không còn plugin này")
             continue
@@ -135,6 +138,8 @@ def main():
     before = dict(enabled)
     ui_on = platforms or settings.get("env", {}).get("DEVSETUP_UI")  # cập nhật không cần lặp --ui
     for p in market["plugins"]:
+        if p.get("category") == "alias":  # tên cũ, chỉ để repo đã cài vẫn cài được
+            continue
         if p.get("category") == "ui" and not ui_on:
             continue
         key = f"{p['name']}@{name}"
