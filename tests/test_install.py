@@ -74,6 +74,17 @@ assert r.returncode != 0 and "session-start.sh" in r.stderr, r.stderr
 assert (own / ".claude" / "settings.json").read_text() == "{}"
 assert (own / ".claude" / "hooks" / "session-start.sh").read_text() == "echo riêng\n"
 
+# hook do devsetup từng phát hành thì nâng cấp được; đổi session-start.sh mà quên thêm hash cũ sẽ fail ở đây
+hook_path = ".claude/hooks/session-start.sh"
+for rev in run("git", "-C", str(ROOT), "log", "--format=%H", "--", hook_path, check=True).stdout.split():
+    shipped = run("git", "-C", str(ROOT), "show", f"{rev}:{hook_path}")
+    if shipped.returncode:
+        continue
+    (own / hook_path).write_text(shipped.stdout)
+    r = run("python3", str(ROOT / "install.py"), str(own), "--repo", "o/r")
+    assert r.returncode == 0, (rev, r.stderr)
+    assert (own / hook_path).read_bytes() == (ROOT / hook_path).read_bytes()
+
 # mỗi plugin của repo nằm đúng thư mục trùng tên, không còn tên cũ
 for e in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]:
     if isinstance(e["source"], str):

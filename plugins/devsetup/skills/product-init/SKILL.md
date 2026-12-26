@@ -34,12 +34,15 @@ vào secret của environment.
 Subagent không hỏi được PO: phỏng vấn và duyệt luôn do bạn làm.
 
 - Repo đã có code: trước khi phỏng vấn, giao một subagent (model `sonnet`) chỉ đọc code, trả về stack, tính năng
-  đã có, lệnh chạy và test, kèm file làm dẫn chứng.
-- Sinh xong sáu file, trước khi cho PO xem: giao một subagent mới (model `opus`) review. Chỉ đưa cho nó sáu file và
-  câu trả lời của PO. Nó tìm: tiêu chí không kiểm được, mâu thuẫn, phụ thuộc sai trong roadmap, giả định không gắn
+  đã có, lệnh chạy và test, kèm file làm dẫn chứng. Tài liệu trong repo (người dùng, mục tiêu, constraint) bạn tự
+  đọc.
+- Sinh xong sáu file, trước khi cho PO xem: giao một subagent mới (model `opus`) review. Đưa cho nó sáu file, mô tả
+  ban đầu, câu trả lời của PO và kết quả đọc code. Nó tìm: tiêu chí không kiểm được, mâu thuẫn, phụ thuộc sai trong roadmap, giả định không gắn
   nhãn, thiếu trạng thái lỗi, rủi ro dữ liệu. Mỗi lỗi phải có dẫn chứng. Nó không thêm tính năng, không sửa file.
-- Bạn sửa lỗi có dẫn chứng. Chỗ cần PO quyết thì hỏi, tối đa một vòng 3 câu. Review một lần.
-- Không có tool subagent hoặc model không dùng được: tự làm theo các gạch đầu dòng trên và nói rõ trong báo cáo.
+- Bạn sửa lỗi có dẫn chứng trong phần mới viết; lỗi ở nội dung có từ trước thì hỏi PO. Chỗ cần PO quyết thì hỏi,
+  tối đa một vòng 3 câu, phần còn lại ghi `[Còn thiếu]` và nêu trong báo cáo. Review một lần.
+- Model không dùng được thì giao subagent model mặc định. Không có tool subagent thì tự làm theo các gạch đầu dòng
+  trên. Cả hai trường hợp nói rõ trong báo cáo.
 
 ## Sáu file
 File đã có thì giữ nguyên nội dung cũ; hỏi PO một lần, sau khi PO duyệt tóm tắt, rồi mới bổ sung. Nội dung cũ

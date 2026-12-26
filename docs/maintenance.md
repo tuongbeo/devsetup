@@ -9,7 +9,7 @@ Về [README](../README.md).
 | Cập nhật plugin (Cách A, máy local) | `claude plugin marketplace update devsetup`, rồi `claude plugin update <tên>@devsetup` |
 | Cập nhật plugin (Cách A, cloud) | Hook `session-start.sh` tự cập nhật khi mở session; bản mới áp dụng từ session sau (hoặc sau `/reload-plugins`). Nếu báo "Chưa cập nhật được": chạy `claude plugin marketplace update devsetup` để xem lỗi |
 | Đang dùng tên cũ `kit`, `kit-ui` | Chạy lại `install.py` như lúc cài, commit |
-| Lấy bản devsetup mới (Cách A, B) | `git pull` trong thư mục devsetup, chạy lại `install.py` như lúc cài, commit. Installer báo `session-start.sh` khác bản devsetup: nếu bạn không tự sửa file đó thì xoá rồi chạy lại |
+| Lấy bản devsetup mới (Cách A, B) | `git pull` trong thư mục devsetup, chạy lại `install.py` như lúc cài, commit. Installer chỉ dừng nếu `session-start.sh` đã bị sửa tay |
 | Lấy bản devsetup mới (Cách C) | Sửa nhẹ Setup script và lưu |
 | Gỡ Cách A | Trong `.claude/settings.json` bỏ các mục `devsetup`, hook `SessionStart` và các dòng `false` installer đã thêm; xoá `.claude/hooks/session-start.sh` |
 | Gỡ Cách B | Bỏ hook `PreToolUse` trong `.claude/settings.json`, xoá `.claude/rules/devsetup.md` và `.claude/hooks/review-gate.py` |

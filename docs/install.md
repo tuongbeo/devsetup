@@ -44,7 +44,7 @@ Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt c
 | Repo đang có | Cách làm |
 |---|---|
 | Chưa có `.claude/settings.json` | [Cài tay](../README.md#cài-tay), từ bước 2 |
-| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `CẢNH BÁO` trước khi merge. Đã có `.claude/hooks/session-start.sh` khác bản devsetup thì installer dừng, không ghi gì |
+| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `CẢNH BÁO` trước khi merge. Đã có `.claude/hooks/session-start.sh` không phải bản devsetup từng phát hành thì installer dừng, không ghi gì |
 | Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
 | `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |
 
@@ -127,15 +127,16 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
    Đọc $d/devsetup/plugins/devsetup/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
    Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui kèm danh sách platform (web, ios, android) nếu sản phẩm có giao diện; chưa rõ platform thì hỏi tôi:
    python3 "$d/devsetup/install.py" "$PWD"
-   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "CẢNH BÁO". Installer báo session-start.sh khác bản devsetup thì cho tôi xem khác biệt và hỏi, không tự xoá.
+   Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "CẢNH BÁO". Installer báo session-start.sh không phải bản của devsetup thì cho tôi xem khác biệt và hỏi, không tự xoá.
 5. Kiểm tra (bản --cloud: thay hai mục đầu bằng việc có đủ .claude/settings.json với hook PreToolUse, .claude/hooks/review-gate.py, .claude/rules/devsetup.md, rồi bỏ qua bước 6):
    - .claude/settings.json là JSON hợp lệ, có marketplace devsetup và hook SessionStart.
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
    - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh .claude/rules/project.md PRODUCT.md docs/roadmap.md docs/checklist.md docs/architecture.md docs/decisions.md` không in gì. Nếu có in, sửa .gitignore vừa đủ để các file đó được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
    claude plugin marketplace add "$(python3 -c 'import json;s=json.load(open(".claude/settings.json"))["extraKnownMarketplaces"]["devsetup"]["source"];print(s.get("repo") or s["path"])')"
+   claude plugin marketplace update devsetup
    claude plugin marketplace list   # không thấy devsetup thì dừng và báo
-   python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on and p.endswith("@devsetup")]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done
+   python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on and p.endswith("@devsetup")]' | while read -r p; do claude plugin install "$p" --scope project </dev/null && claude plugin update "$p" --scope project </dev/null || echo "LỖI: $p"; done
    claude plugin list
    Plugin đang bật từ nguồn khác: liệt kê, không tự cài.
    Nếu là cloud session thì bỏ qua: hook sẽ tự cài khi mở session mới.

@@ -7,6 +7,7 @@ Dùng: python3 install.py <thư-mục-project> [--repo owner/tên | --path /đư
       python3 install.py --user                      (cài vào ~/.claude, dùng cho setup script)
 """
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -25,6 +26,14 @@ UPSTREAM = {
 }
 UI_PLATFORMS = ("web", "ios", "android")
 HOOK = ".claude/hooks/session-start.sh"
+# sha256 các bản HOOK devsetup đã phát hành: gặp chúng thì ghi đè. Đổi HOOK thì thêm hash bản cũ vào đây.
+OLD_HOOKS = {
+    "851c61a9ee92acadb17db2513bc518e729455b48b70bae1db6fb7870a1d38fa1",
+    "38b3771b4af649adfa3623c9a68bb35c9c0444f92a4d79e84a262198e5aea4c2",
+    "bec2585e5e7670c578ae89d42d1bb1bb0044c62ff04f4a234e4dcd19a6baa331",
+    "fa9e77a601711953cd12d6b80d45026fa146575165c31883c00dcfc7a47b4910",
+    "6d77fcbffba1bde6dbd50fc0cb87c2c39841533f97b63bb91b0ba8d466f2b3fb",
+}
 
 
 def origin_repo():
@@ -113,9 +122,11 @@ def main():
         ap.error("project đang dùng bản chép thẳng, chạy lại với --cloud")
     hook = a.project / HOOK
     source_hook = (ROOT / HOOK).read_bytes()
-    if hook.exists() and hook.read_bytes().replace(b"\r\n", b"\n") != source_hook.replace(b"\r\n", b"\n"):
-        ap.error(f"{hook} đã có và khác bản của devsetup, chưa ghi file nào. Nếu là hook riêng, đổi tên và đăng ký "
-                 "lại trong settings.json; nếu là bản devsetup cũ, xoá nó. Rồi chạy lại.")
+    if hook.exists():
+        found = hook.read_bytes().replace(b"\r\n", b"\n")
+        if found != source_hook.replace(b"\r\n", b"\n") and hashlib.sha256(found).hexdigest() not in OLD_HOOKS:
+            ap.error(f"{hook} đã có và không phải bản của devsetup, chưa ghi file nào. Đổi tên nó, đăng ký lại "
+                     "trong settings.json, rồi chạy lại.")
     target = a.project / ".claude" / "settings.json"
     settings = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
