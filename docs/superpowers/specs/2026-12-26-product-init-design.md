@@ -9,7 +9,7 @@ Thước đo của devsetup: agent phải hỏi nhiều khi đang phát triển 
 PO, không giả định biết kỹ thuật. Câu hỏi dùng ngôn ngữ nghiệp vụ. Stack và kiến trúc do agent đề xuất. Việc PO phải tự làm (merge PR) được hướng dẫn từng bước.
 
 ## Không làm
-- Phiên cài không dựng code; code bắt đầu khi PO chạy `/kit:build`.
+- Phiên cài không dựng code; code bắt đầu khi PO chạy `/devsetup:build`.
 - Không có Success Metrics và Riskiest Assumptions.
 - Chế độ tự phát triển chỉ có ở Cách A (cần plugin).
 - Không tự deploy, xoá dữ liệu hay merge PR.
@@ -58,7 +58,7 @@ Trạng thái: `[ ]` chưa làm, `[~]` đang làm, `[x]` xong, `[!]` bị chặn
 - Đạt WCAG 2.2 AA.
 - Input từ ngoài được kiểm tra; secret không nằm trong repo.
 
-## Khởi tạo (`/kit:product-init`)
+## Khởi tạo (`/devsetup:product-init`)
 1. PO mô tả sản phẩm. Agent đọc repo nếu đã có code.
 2. Hỏi mức độ: prototype, nội bộ hay production.
 3. Hỏi theo vòng, mỗi vòng tối đa 3 câu, single hoặc multiple choice, có "Other" và "Chưa biết, đề xuất giúp". Dùng `AskUserQuestion`; không có thì đánh số bằng text. Lưu câu trả lời sau mỗi vòng.
@@ -94,7 +94,7 @@ Hỏi trước để không phải dừng:
 
 Key và secret không được dán vào chat hay ghi vào file; agent hướng dẫn PO đặt vào secret của environment.
 
-## Tự phát triển (`/kit:build`)
+## Tự phát triển (`/devsetup:build`)
 1. Đọc `PRODUCT.md`, roadmap, checklist, architecture, decisions và `git log`. Chạy app và test để chắc trạng thái hiện tại không hỏng.
 2. Lấy mục `[~]`, hoặc mục `[ ]` đầu tiên đã đủ phụ thuộc trong MVP hiện tại.
 3. Mục lớn hoặc mơ hồ (nhiều màn hình, có tiền, phân quyền, dữ liệu nhạy cảm, hoặc nhiều cách hiểu) thì tự viết spec trong `docs/superpowers/specs/`. Chỉ hỏi khi các cách hiểu cho ra sản phẩm khác nhau.
@@ -106,12 +106,19 @@ Key và secret không được dán vào chat hay ghi vào file; agent hướng 
 
 Câu nào đã phải hỏi mà lẽ ra hỏi được khi khởi tạo thì ghi rõ trong `decisions.md`, để bổ sung vào `questions.md`.
 
-### Ngoại lệ rule khi đang chạy `/kit:build`
+### Ngoại lệ rule khi đang chạy `/devsetup:build`
 - Được tự gọi skill TDD, systematic-debugging, verification-before-completion, review và skill giao diện.
 - Không dùng brainstorming, writing-plans, finishing-a-development-branch: các skill này dừng chờ duyệt.
 - Được push lên `mvp-<n>` sau khi review và tạo PR khi bàn giao, không hỏi.
 - Không chờ duyệt screenshot khung giao diện; component tự viết thì ghi lý do vào `decisions.md`.
 - Giữ nguyên cổng review và lệnh cấm deploy, restart, migrate, xoá dữ liệu.
+
+## Đổi tên plugin `kit` thành `devsetup`
+- Lệnh skill lấy tên trong `plugin.json`, nên đổi thành `devsetup`; thư mục `plugins/kit` giữ nguyên. `kit-ui` giữ tên vì không có lệnh cho PO.
+- `marketplace.json` có entry `devsetup` và một entry alias `kit` cùng source. Repo đã cài còn ghi `kit@devsetup` vẫn cài được, nên không mất cổng chặn push.
+- Không dùng map `renames`: thử trên CLI 2.1.358, `claude plugin install` tên cũ vẫn lỗi `not found`, mà hook cloud cài bằng lệnh này. Cùng phép thử, entry alias cài được và skill mang prefix `devsetup:`.
+- `install.py` đổi `kit@devsetup` và `kit@dev-kit` thành `devsetup@devsetup`, giữ lựa chọn bật/tắt, và không bật alias.
+- Gỡ alias khi mọi repo đã chạy lại `install.py`.
 
 ## Thay đổi trong devsetup
 - Skill `product-init` (`SKILL.md`, `questions.md`) và skill `build`.
@@ -121,9 +128,10 @@ Câu nào đã phải hỏi mà lẽ ra hỏi được khi khởi tạo thì ghi
 
 ## Kiểm thử
 - `python3 tests/test_product_init.py`, `tests/test_install.py`, `tests/test_review_gate.py`.
+- Cài thử `kit@devsetup` và `devsetup@devsetup` từ marketplace local trong `HOME` riêng.
 - Chạy thử khởi tạo trên repo trống và repo cũ; chạy thử `build` với roadmap nhỏ.
 
 ## Giới hạn
-- Một session khó làm hết MVP lớn; PO có thể phải gõ `/kit:build` lại. Tiến độ nằm trong roadmap và git.
+- Một session khó làm hết MVP lớn; PO có thể phải gõ `/devsetup:build` lại. Tiến độ nằm trong roadmap và git.
 - Sai từ đầu có thể lan cả MVP, vì vậy MVP 1 phải nhỏ.
 - Checklist và ngoại lệ là chỉ dẫn, không phải cơ chế cưỡng chế.
