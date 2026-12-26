@@ -22,3 +22,10 @@ assert "Success Metrics" not in skill
 for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web app, admin", "Mobile",
              "API, backend", "CLI, library", "AI agent, MCP", "key"):
     assert text in questions, text
+
+build = read("plugins/kit/skills/build/SKILL.md")
+assert build.startswith("---\nname: build\n")
+assert "disable-model-invocation: true" in build.split("---")[1]
+for text in ("docs/roadmap.md", "docs/checklist.md", "docs/decisions.md", "git log", "mvp-",
+             "[~]", "[!]", "/devsetup:product-init", "brainstorming", "review-gate.py"):
+    assert text in build, text
