@@ -51,6 +51,8 @@ HARMLESS = [
 HARMLESS += ["cat > deploy.sh <<'EOF'\ngit push origin main\nEOF", "cat > a/x.sh <<'EOF'\ngh pr create\nEOF"]
 # heredoc tên có "-" hoặc "." vẫn chỉ là ghi file
 HARMLESS += ["cat > x.md <<'END-OF-DOC'\nrun git push\nEND-OF-DOC", "cat > x.md <<EOF.1\ngit push\nEOF.1"]
+# heredoc không nháy: bash vẫn chạy $(...) và backtick trong thân
+UNREVIEWED += ["cat <<EOF-1\n$(git push -f)\nEOF-1", "cat <<EOF\n$(git push -f)\nEOF", "cat <<E.O\n`git push`\nE.O"]
 # sau khi review main
 REVIEWED_OK = ["git push", "git push origin main", "git push 2>&1 | tail", "gh pr create --head main",
                "git status && git push", f"cd {repo} && git push -u origin HEAD",

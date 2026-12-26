@@ -60,9 +60,11 @@ def clean_heredocs(command):
         # thân heredoc đưa vào shell là lệnh sẽ chạy, phải giữ lại
         fed_to_shell = re.search(r"(?:^|[;&|\n(])[ \t]*(?:(?:sudo|env|\w+=\S*)[ \t]+)*(?:\S*/)?(?:bash|sh|zsh)(?![\w.-])[^\n;&|]*$",
                                  m.string[:m.start()])
-        return m.group(0) if fed_to_shell else m.group(3)
+        # không nháy quanh tên thì bash chạy $(...) trong thân, cũng phải giữ
+        runs = not m.group(1) and re.search(r"\$\(|`", m.group(4))
+        return m.group(0) if fed_to_shell or runs else m.group(3)
 
-    return re.sub(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)([\w.-]+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
+    return re.sub(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)([\w.-]+)\1([^\n]*)\n((?:.*?\n)??)[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
 
 
 def tokens(command):
