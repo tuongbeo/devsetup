@@ -49,6 +49,10 @@ HARMLESS = [
 ]
 # ghi file script có chứa lệnh push thì không phải push
 HARMLESS += ["cat > deploy.sh <<'EOF'\ngit push origin main\nEOF", "cat > a/x.sh <<'EOF'\ngh pr create\nEOF"]
+# heredoc tên có "-" hoặc "." vẫn chỉ là ghi file
+HARMLESS += ["cat > x.md <<'END-OF-DOC'\nrun git push\nEND-OF-DOC", "cat > x.md <<EOF.1\ngit push\nEOF.1"]
+# heredoc không nháy: bash vẫn chạy $(...) và backtick trong thân
+UNREVIEWED += ["cat <<EOF-1\n$(git push -f)\nEOF-1", "cat <<EOF\n$(git push -f)\nEOF", "cat <<E.O\n`git push`\nE.O"]
 # sau khi review main
 REVIEWED_OK = ["git push", "git push origin main", "git push 2>&1 | tail", "gh pr create --head main",
                "git status && git push", f"cd {repo} && git push -u origin HEAD",
@@ -77,7 +81,12 @@ REVIEWED_DENY = ["git push origin other", "git push --all", "gh pr create --head
                  "git log -1 > .git/claude-reviewed && git push origin other",
                  "cat <<EOF\n$(git commit -m x)\nEOF\ngit push", "echo a && cd . && git push",
                  "git push {--force,origin} main", "git push $F",
-                 'gh pr create --body "$(git commit -m x)"']
+                 'gh pr create --body "$(git commit -m x)"',
+                 "git --git-dir=/x/.git push", "git --work-tree=/x push",
+                 "git push -qo -n origin other", "git push -uo -n origin other",
+                 "git push --push-option -n origin other", "git push -qo val origin other",
+                 "cat <<<x\ngit push --force\nx",
+                 "echo $'it\\'s'; git \\\n  push origin other"]
 
 fails = []
 
@@ -92,11 +101,16 @@ expect(UNREVIEWED, True)
 expect(HARMLESS, False)
 os.chdir(repo)
 gate.mark()
+# thân PR trong heredoc tên có "-" không phải lệnh chạy
+REVIEWED_OK.append("gh pr create --body \"$(cat <<'END-MSG'\nfix `x`\nEND-MSG\n)\"")
 expect(REVIEWED_OK, False)
 expect(REVIEWED_DENY, True)
 expect([r'''gh pr create --body "fix \`foo\` costs \$(x)"''', "GIT_TERMINAL_PROMPT=0 git push origin main"], False)
 expect([r'''gh pr create --body "a \\$(git commit -m x)"''', "/bin/bash <<'EOF'\ngit push -f\nEOF",
         "sudo bash <<'EOF'\ngit push -f\nEOF", "GIT_CONFIG_GLOBAL=/x git push"], True)
+# giá trị của -o gộp không bị đọc nhầm thành tên remote
+if gate.pushed_refs("git", ["-qo", "val", "origin"]) != ["HEAD"]:
+    fails.append(("pushed_refs -qo val origin", "expected HEAD"))
 pathlib.Path(repo, "f").write_text("a")
 git("add", "f")
 try:
