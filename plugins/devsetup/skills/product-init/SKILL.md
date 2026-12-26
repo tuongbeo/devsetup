@@ -32,7 +32,8 @@ vào secret của environment.
 ## Sáu file
 File đã có thì giữ nguyên nội dung cũ; hỏi PO một lần, sau khi PO duyệt tóm tắt, rồi mới bổ sung. Nội dung cũ
 mâu thuẫn với câu trả lời mới thì hỏi PO bên nào đúng và ghi chú bên còn lại là đã thay, không xoá.
-Chạy ngoài prompt cài thì commit sáu file trên nhánh riêng.
+Chạy ngoài prompt cài thì commit sáu file trên nhánh riêng. Đã có `origin/develop` thì tạo nhánh đó từ
+`origin/develop` (đọc hồ sơ ở đó) và mở PR vào `develop`.
 
 Trong `PRODUCT.md`, mỗi mục (heading) ghi nguồn: `[PO]` PO trả lời; `[Đề xuất]` bạn đề xuất, gồm cả câu PO
 chọn "Chưa biết, đề xuất giúp"; `[Giả định]` bạn suy ra, PO chưa xác nhận; `[Còn thiếu]` PO bỏ qua.

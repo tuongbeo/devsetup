@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/rules-subagent.md\" | python3 -I -c 'import json,sys; t=sys.stdin.read(); t and print(json.dumps({\"hookSpecificOutput\":{\"hookEventName\":\"SubagentStart\",\"additionalContext\":t}}))'",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/rules-subagent.md\" | python3 -I -c 'import json,sys; t=sys.stdin.buffer.read().decode(\"utf-8\"); t and print(json.dumps({\"hookSpecificOutput\":{\"hookEventName\":\"SubagentStart\",\"additionalContext\":t}}))'",
             "timeout": 20
           }
         ]

@@ -72,6 +72,15 @@ for text in ("develop", "rollback", "đồng ý", "docs/architecture.md", "revie
 assert "/devsetup:release" in rules and "develop" in rules and "/devsetup:release" in usage
 assert "Không chờ tôi duyệt screenshot khung" not in read("plugins/devsetup-ui/rules-ui.md")
 
+for text in ("PR của MVP trước còn mở", "Nghiệm thu ở cuối", "commit và push trước mỗi lần dừng", "`[~]`, đường dẫn spec",
+             "cả `push` vào `develop`", "merge commit", "so với `origin/develop`", "không giữ chân",
+             "thiếu dòng này coi là `chưa`", "của MVP khác"):
+    assert text in flat, text
+assert "Hotfix" in rules.split("## Release")[1].split("##")[0]
+assert "origin/develop" in skill
+assert "gh release create" in release
+assert "localhost" in read("plugins/devsetup/rules-subagent.md")
+
 
 # subagent nhận rules rút gọn qua additionalContext
 def subagent_context(plugin, **env):

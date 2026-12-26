@@ -22,7 +22,7 @@ Chưa có nhánh `develop` hoặc không có gì mới so với nhánh mặc đ�
    Chưa có lệnh deploy trong `docs/architecture.md` thì hỏi, không tự chọn nơi deploy.
 
 ## Sau khi được đồng ý
-1. Merge PR, tạo tag version (GitHub release), deploy đúng lệnh đã nêu.
+1. Merge PR bằng merge commit, tạo tag bằng `gh release create` (không `git push --tags`), deploy đúng lệnh đã nêu.
 2. Kiểm bản đang chạy. Hỏng thì báo ngay kèm cách rollback, không tự rollback dữ liệu.
 3. iOS, Android: tạo bản build (`.ipa`; `.apk` để cài thử, `.aab` để lên Play). Tài khoản store, signing, test kín
    và nút phát hành là việc của người dùng: hướng dẫn từng bước. Môi trường không build được (iOS cần Mac có Xcode)

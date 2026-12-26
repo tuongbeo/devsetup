@@ -118,6 +118,7 @@ assert read()["enabledPlugins"]["impeccable@impeccable"] is False
 assert install(app, "--ui", "web").returncode == 0 and read()["enabledPlugins"]["emil@devsetup"] is True
 assert "## Giao diện" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
 assert "## An toàn" in (project / ".claude" / "rules" / "devsetup.md").read_text()
+assert "## Release" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
 for bad in (["--ui", "macos"], ["--ui", ""], ["--ui", "web", "--cloud"]):
     assert run("python3", str(ROOT / "install.py"), str(app), *bad).returncode != 0, bad
 

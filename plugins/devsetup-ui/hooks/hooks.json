@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"${CLAUDE_PLUGIN_ROOT}\" && for p in web ios android; do case \",${DEVSETUP_UI:-},\" in *\",$p,\"*) cat \"rules-$p.md\";; esac; done | python3 -I -c 'import json,sys; t=sys.stdin.read(); t and print(json.dumps({\"hookSpecificOutput\":{\"hookEventName\":\"SubagentStart\",\"additionalContext\":t}}))'",
+            "command": "cd \"${CLAUDE_PLUGIN_ROOT}\" && for p in web ios android; do case \",${DEVSETUP_UI:-},\" in *\",$p,\"*) cat \"rules-$p.md\";; esac; done | python3 -I -c 'import json,sys; t=sys.stdin.buffer.read().decode(\"utf-8\"); t and print(json.dumps({\"hookSpecificOutput\":{\"hookEventName\":\"SubagentStart\",\"additionalContext\":t}}))'",
             "timeout": 20
           }
         ]
