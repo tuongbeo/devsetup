@@ -37,7 +37,7 @@ PO, không giả định biết kỹ thuật.
 8. Commit, push, tạo draft PR, cài plugin (cloud: hook tự cài ở session mới). Dừng.
 
 ## Bộ câu hỏi
-Câu lõi (đề xuất, ghép từ Jobs-to-be-Done, Working Backwards, Shape Up, arc42). PO được bỏ qua câu chưa biết; câu đó ghi là `Còn thiếu`.
+Câu lõi (đề xuất, ghép từ Jobs-to-be-Done, Working Backwards, Shape Up, arc42). PO được bỏ qua câu chưa biết; câu đó ghi là `[Còn thiếu]`.
 
 1. Ai dùng, trong tình huống nào?
 2. Hiện họ làm việc đó bằng cách nào, khó ở đâu?

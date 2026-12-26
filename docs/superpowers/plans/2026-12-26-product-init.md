@@ -77,7 +77,7 @@ for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web a
 
 - [ ] **Step 5:** Bump version; thêm `- run: python3 tests/test_product_init.py` vào workflow. Chạy test → PASS (không output).
 
-- [ ] **Step 6:** Commit `feat: thêm skill project-init`.
+- [ ] **Step 6:** Commit `feat: thêm skill product-init`.
 
 ### Task 2: Prompt cài và tài liệu
 
