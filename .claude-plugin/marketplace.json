@@ -5,8 +5,8 @@
   },
   "plugins": [
     {
-      "name": "kit",
-      "source": "./plugins/kit",
+      "name": "devsetup",
+      "source": "./plugins/devsetup",
       "description": "Quy tắc review và an toàn, cổng chặn push"
     },
     {
@@ -125,8 +125,8 @@
       }
     },
     {
-      "name": "kit-ui",
-      "source": "./plugins/kit-ui",
+      "name": "devsetup-ui",
+      "source": "./plugins/devsetup-ui",
       "category": "ui",
       "description": "Quy tắc thiết kế giao diện"
     },

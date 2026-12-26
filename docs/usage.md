@@ -2,6 +2,17 @@
 
 Về [README](../README.md).
 
+## Từ ý tưởng tới sản phẩm (chỉ Cách A)
+
+| Lệnh | Việc |
+|---|---|
+| `/devsetup:product-init` | Phỏng vấn, sinh hoặc cập nhật hồ sơ: `PRODUCT.md`, roadmap, checklist, architecture, decisions. [Prompt cài](install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) đã chạy bước này một lần |
+| `/devsetup:build` | Tự làm MVP hiện tại theo `docs/roadmap.md`, rồi tạo một PR để bạn thử và merge |
+
+Khi chạy `build`, Claude tự push nhánh `mvp-<n>` sau khi review và chỉ hỏi về tiền, key, pháp lý, deploy,
+xoá dữ liệu hoặc đổi phạm vi. Session dừng giữa chừng thì gõ lại lệnh, tiến độ nằm trong roadmap.
+Muốn đổi sản phẩm hay thêm luật thì nói bằng lời, Claude sửa đúng file.
+
 ## Gọi skill (cần plugin superpowers)
 
 Claude **không tự** bắt đầu skill superpowers, bạn phải gõ lệnh. Các skill sau tự nối tiếp.
@@ -35,7 +46,7 @@ Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill 
 | Đổi dependency | Thêm `supply-chain-risk-auditor` |
 
 *Nhạy cảm:* auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.
-Bản đầy đủ: [`plugins/kit/rules.md`](../plugins/kit/rules.md).
+Bản đầy đủ: [`plugins/devsetup/rules.md`](../plugins/devsetup/rules.md).
 
 Review xong, Claude đánh dấu `HEAD` bằng `review-gate.py mark` rồi mới push. Commit thêm thì phải đánh dấu lại.
 

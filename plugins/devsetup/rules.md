@@ -8,6 +8,12 @@ Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `super
 - Skill hoặc agent khác của Trail of Bits và các plugin: đề xuất một câu rồi chờ tôi đồng ý. Ngoại lệ: các skill mà mục "Quy trình giao diện" (nếu có) cho tự gọi.
 - ponytail và TDD của superpowers lệch nhau về test thì theo TDD.
 
+## Khi tôi chạy `/devsetup:build`
+Chỉ khi chính tôi gõ lệnh đó, cho đến khi bàn giao MVP: các skill mà lệnh cho phép được tự gọi; được push
+nhánh của MVP đang làm (`mvp-<n>` hoặc nhánh mà lệnh chọn) sau khi review và tạo PR mà không hỏi. Cổng review và mục "An toàn" vẫn áp dụng, với một ngoại lệ: database do
+chính lần build này tạo, đã kiểm trỏ tới localhost hoặc một file, thì được migrate. Key hay token tôi dán vào
+chat không được ghi vào file; secret đặt ở environment.
+
 ## Giao diện
 - Task làm giao diện mà context không có mục "Quy trình giao diện": dừng, đề nghị chạy `install.py <project> --ui web,ios,android` (chọn platform cần), rồi mở session mới.
 
@@ -35,7 +41,7 @@ Sửa nhỏ nhất có thể, kèm một test tái hiện. Chờ tôi đồng ý
 
 Nhạy cảm: auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.
 
-3. Sửa lỗi nghiêm trọng, commit, xem lại phần vừa sửa. Lỗi nhỏ không sửa thì ghi vào báo cáo.
+3. Có `docs/roadmap.md` hoặc `docs/checklist.md` thì đối chiếu diff với tiêu chí của mục đang làm và checklist; lệch thì sửa hoặc ghi vào báo cáo. Sửa lỗi nghiêm trọng, commit, xem lại phần vừa sửa. Lỗi nhỏ không sửa thì ghi vào báo cáo.
 4. Đánh dấu trong repo đó: `python3 "__GATE__" mark`. Chỉ đánh dấu khi đã thật sự review HEAD này.
 5. Push hoặc tạo PR bằng lệnh Bash riêng, sau khi tôi đồng ý. Không push qua tool MCP hay script.
 6. PR mới thuộc hàng "từ 50 dòng hoặc nhạy cảm": chạy `/code-review:code-review <PR>`, không kèm `--comment` trừ khi tôi yêu cầu.

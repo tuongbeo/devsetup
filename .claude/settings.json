@@ -8,7 +8,7 @@
     }
   },
   "enabledPlugins": {
-    "kit@devsetup": true,
+    "devsetup@devsetup": true,
     "superpowers@devsetup": true,
     "superpowers@claude-plugins-official": false,
     "superpowers@superpowers-marketplace": false,

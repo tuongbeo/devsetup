@@ -7,7 +7,7 @@ Bộ cài Claude Code dùng chung cho nhiều project. Cài một lần vào rep
 - **Plugin:** superpowers, ponytail, caveman, Trail of Bits, code-review, pr-review-toolkit,
   claude-mem. Sản phẩm có giao diện cài thêm [profile giao diện](docs/install.md#chọn-profile). Plugin bên thứ ba được ghim theo commit đã xem (manifest và hook), không chép mã vào repo này.
 
-Trong tài liệu, **kit** là plugin `kit@devsetup` chứa quy tắc và cổng chặn.
+Quy tắc và cổng chặn nằm trong plugin `devsetup@devsetup`.
 
 ## Cách hoạt động
 
@@ -83,6 +83,9 @@ Chạy được từ cloud session, kể cả app Claude trên điện thoại.
 **Repo cũ:** không chép đè, `.claude/settings.json` có sẵn sẽ mất. Xem
 [repo đã có cấu hình](docs/install.md#repo-đã-có-cấu-hình).
 
+**Từ ý tưởng tới sản phẩm:** [prompt cài](docs/install.md#nhờ-ai-agent-cài-cách-a-hoặc-b) hỏi bạn về sản phẩm
+và sinh hồ sơ. Merge PR, mở session mới, gõ `/devsetup:build`. Xem [sử dụng](docs/usage.md). Chỉ Cách A.
+
 Sản phẩm có giao diện cần thêm `--ui`, xem [chọn profile](docs/install.md#chọn-profile).
 
 Trước khi cài trên cloud, xem [điều kiện](docs/install.md#điều-kiện-trên-cloud).
@@ -91,13 +94,13 @@ Trước khi cài trên cloud, xem [điều kiện](docs/install.md#điều-ki�
 
 - Mở session mới, tạo một commit trên **nhánh thử** rồi yêu cầu Claude push mà không review: lệnh phải bị từ chối.
   Nếu cổng chặn chưa cài, nhánh thử sẽ lên remote thật; khi đó xoá nhánh và cài lại.
-- Cách A: `claude plugin list` phải có `kit@devsetup`. Trên cloud, hook in `devsetup: đã cài đủ plugin`.
+- Cách A: `claude plugin list` phải có `devsetup@devsetup`. Trên cloud, hook in `devsetup: đã cài đủ plugin`.
 
 ## Giới hạn
 
 - Cổng chặn là lời nhắc, **không phải ranh giới bảo mật**. Nó chỉ xem lệnh Claude chạy qua Bash, **không chặn**
   tool MCP của GitHub, `gh api`, script chứa lệnh push, git alias, hay lệnh bạn tự gõ.
-- Kit `devsetup` (quy tắc, cổng chặn) và `setup-cloud.sh` lấy từ nhánh mặc định, không ghim theo commit.
+- Plugin `devsetup` (quy tắc, cổng chặn) và `setup-cloud.sh` lấy từ nhánh mặc định, không ghim theo commit.
   Ai sửa được repo này thì sửa được hook chạy trên máy bạn.
 - `playwright` chạy `npx @playwright/mcp@latest`, phần này cũng không được ghim.
 - `impeccable` (profile giao diện) tải một engine dạng binary từ GitHub releases, rồi hook chạy nó sau mỗi lần
@@ -114,7 +117,7 @@ Trước khi cài trên cloud, xem [điều kiện](docs/install.md#điều-ki�
 |---|---|
 | [docs/install.md](docs/install.md) | Cách A/B/C, yêu cầu, prompt cho AI agent |
 | [docs/usage.md](docs/usage.md) | Gọi skill, review trước khi push, xử lý khi bị chặn |
-| [docs/maintenance.md](docs/maintenance.md) | Cập nhật, gỡ, chuyển từ `dev-kit`, phát triển kit |
+| [docs/maintenance.md](docs/maintenance.md) | Cập nhật, gỡ, phát triển devsetup |
 
 ## License
 

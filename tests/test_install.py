@@ -6,7 +6,7 @@ import pathlib
 import subprocess
 import tempfile
 
-KIT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 tmp = pathlib.Path(tempfile.mkdtemp())
 home, project = tmp / "home", tmp / "project"
 (home / ".claude").mkdir(parents=True)
@@ -30,18 +30,16 @@ def hook(claude_dir, command, **extra):
 run("git", "init", "-q", str(project), check=True)
 (project / ".claude").mkdir()
 (project / ".claude" / "settings.json").write_text('{"permissions": {"allow": ["X"]}}')
-(project / ".claude" / "rules").mkdir(parents=True)
-(project / ".claude" / "rules" / "dev-kit.md").write_text("cũ\n")
 for _ in range(2):
-    assert run("python3", str(KIT / "install.py"), "--user").returncode == 0
-    assert run("python3", str(KIT / "install.py"), str(project), "--cloud").returncode == 0
+    assert run("python3", str(ROOT / "install.py"), "--user").returncode == 0
+    assert run("python3", str(ROOT / "install.py"), str(project), "--cloud").returncode == 0
 assert (home / ".claude" / "CLAUDE.md").read_text() == "- ghi chú riêng\n"
 for claude_dir, extra in [(home / ".claude", {}), (project / ".claude", {"CLAUDE_PROJECT_DIR": str(project)})]:
     assert "__GATE__" not in (claude_dir / "rules" / "devsetup.md").read_text()
     assert "deny" in hook(claude_dir, "git push", **extra).stdout
 assert json.loads((project / ".claude" / "settings.json").read_text())["permissions"] == {"allow": ["X"]}
 # repo bản --cloud chạy chế độ mặc định sẽ nạp rules và cổng chặn hai lần
-r = run("python3", str(KIT / "install.py"), str(project), "--repo", "o/r")
+r = run("python3", str(ROOT / "install.py"), str(project), "--repo", "o/r")
 assert r.returncode != 0 and "--cloud" in r.stderr, r.stderr
 assert not (project / ".claude" / "skills").exists()
 assert "dev-flow" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
@@ -49,30 +47,28 @@ assert "CLAUDE_PROJECT_DIR" not in (project / ".claude" / "rules" / "devsetup.md
 (project / ".claude" / "hooks" / "review-gate.py").unlink()
 r = hook(project / ".claude", "ls", CLAUDE_PROJECT_DIR=str(project))
 assert r.returncode == 0, r.stderr
-assert run("python3", str(KIT / "install.py"), str(project), "--user").returncode != 0
-assert not (project / ".claude" / "rules" / "dev-kit.md").exists()
+assert run("python3", str(ROOT / "install.py"), str(project), "--user").returncode != 0
 
-# project cài từ thời "dev-kit" được chuyển sang tên mới, giữ lựa chọn tắt plugin
+# cài lại giữ lựa chọn tắt plugin
 old = tmp / "old"
 (old / ".claude").mkdir(parents=True)
-(old / ".claude" / "settings.json").write_text(json.dumps({
-    "extraKnownMarketplaces": {"dev-kit": {"source": {"source": "github", "repo": "o/r"}}},
-    "enabledPlugins": {"kit@dev-kit": True, "playwright@dev-kit": False, "playwright@devsetup": True,
-                       "context7@dev-kit": True}}))
+(old / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {"playwright@devsetup": False}}))
 for _ in range(2):
-    assert run("python3", str(KIT / "install.py"), str(old), "--repo", "o/r").returncode == 0
-text = (old / ".claude" / "settings.json").read_text()
-assert "dev-kit" not in text, text
-new = json.loads(text)
-assert list(new["extraKnownMarketplaces"]) == ["devsetup"]
-assert new["enabledPlugins"]["kit@devsetup"] is True
+    assert run("python3", str(ROOT / "install.py"), str(old), "--repo", "o/r").returncode == 0
+new = json.loads((old / ".claude" / "settings.json").read_text())
+assert new["enabledPlugins"]["devsetup@devsetup"] is True
 assert new["enabledPlugins"]["playwright@devsetup"] is False
 assert len(new["hooks"]["SessionStart"]) == 1
-assert "context7@devsetup" not in new["enabledPlugins"]
 assert new["enabledPlugins"]["superpowers@claude-plugins-official"] is False
 copied = old / ".claude" / "hooks" / "session-start.sh"
-assert copied.read_bytes() == (KIT / ".claude" / "hooks" / "session-start.sh").read_bytes()
+assert copied.read_bytes() == (ROOT / ".claude" / "hooks" / "session-start.sh").read_bytes()
 assert os.access(copied, os.X_OK)
+
+# mỗi plugin của repo nằm đúng thư mục trùng tên, không còn tên cũ
+for e in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]:
+    if isinstance(e["source"], str):
+        assert e["source"] == f"./plugins/{e['name']}" and e["name"].startswith("devsetup"), e
+        assert json.loads((ROOT / e["source"] / ".claude-plugin" / "plugin.json").read_text())["name"] == e["name"]
 
 # hook khởi động chỉ cài plugin đang bật
 stub, log = tmp / "bin", tmp / "claude.log"
@@ -82,16 +78,16 @@ stub.mkdir()
 r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUDE_CODE_REMOTE": "true",
                                   "CLAUDE_PROJECT_DIR": str(old)})
 calls = log.read_text()
-assert "marketplace add o/r" in calls and "install kit@devsetup" in calls, calls + r.stdout
+assert "marketplace add o/r" in calls and "install devsetup@devsetup" in calls, calls + r.stdout
 assert "playwright@devsetup" not in calls, calls
 # profile: mặc định không có plugin ui, --ui thì cộng thêm
 def install(target, *args):
-    return run("python3", str(KIT / "install.py"), str(target), "--repo", "o/r", *args)
+    return run("python3", str(ROOT / "install.py"), str(target), "--repo", "o/r", *args)
 
 
 app = tmp / "app"
 app.mkdir()
-ui = {p["name"] for p in json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]
+ui = {p["name"] for p in json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]
       if p.get("category") == "ui"}
 
 
@@ -102,7 +98,7 @@ def read():
 assert install(app).returncode == 0
 assert not [k for k in read()["enabledPlugins"] if k.split("@")[0] in ui]
 assert "DEVSETUP_UI" not in read()["env"]
-assert read() == {**json.loads((KIT / ".claude" / "settings.json").read_text()),
+assert read() == {**json.loads((ROOT / ".claude" / "settings.json").read_text()),
                   "extraKnownMarketplaces": read()["extraKnownMarketplaces"]}
 assert install(app, "--ui", "ios").returncode == 0
 assert install(app, "--ui", "web").returncode == 0
@@ -123,12 +119,12 @@ assert install(app, "--ui", "web").returncode == 0 and read()["enabledPlugins"][
 assert "## Giao diện" not in (project / ".claude" / "rules" / "devsetup.md").read_text()
 assert "## An toàn" in (project / ".claude" / "rules" / "devsetup.md").read_text()
 for bad in (["--ui", "macos"], ["--ui", ""], ["--ui", "web", "--cloud"]):
-    assert run("python3", str(KIT / "install.py"), str(app), *bad).returncode != 0, bad
+    assert run("python3", str(ROOT / "install.py"), str(app), *bad).returncode != 0, bad
 
-# hook của kit-ui chỉ in rules của platform đã khai
-kit_ui = KIT / "plugins" / "kit-ui"
-start = json.loads((kit_ui / "hooks" / "hooks.json").read_text())["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-r = run("bash", "-c", start, env={**env, "CLAUDE_PLUGIN_ROOT": str(kit_ui), "DEVSETUP_UI": "web,android"})
+# hook của devsetup-ui chỉ in rules của platform đã khai
+ui_dir = ROOT / "plugins" / "devsetup-ui"
+start = json.loads((ui_dir / "hooks" / "hooks.json").read_text())["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+r = run("bash", "-c", start, env={**env, "CLAUDE_PLUGIN_ROOT": str(ui_dir), "DEVSETUP_UI": "web,android"})
 assert r.returncode == 0, r.stderr
 assert "Quy trình giao diện" in r.stdout and "## Web" in r.stdout and "## Android" in r.stdout
 assert "## iOS" not in r.stdout
