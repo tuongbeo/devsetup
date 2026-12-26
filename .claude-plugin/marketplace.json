@@ -3,6 +3,10 @@
   "owner": {
     "name": "devsetup"
   },
+  "renames": {
+    "kit": "devsetup",
+    "kit-ui": "devsetup-ui"
+  },
   "plugins": [
     {
       "name": "devsetup",

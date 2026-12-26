@@ -44,7 +44,7 @@ Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt c
 | Repo đang có | Cách làm |
 |---|---|
 | Chưa có `.claude/settings.json` | [Cài tay](../README.md#cài-tay), từ bước 2 |
-| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi` trước khi merge. Đã có `.claude/hooks/session-start.sh` khác bản devsetup thì installer dừng, không ghi gì |
+| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `CẢNH BÁO` trước khi merge. Đã có `.claude/hooks/session-start.sh` khác bản devsetup thì installer dừng, không ghi gì |
 | Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
 | `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |
 
@@ -73,7 +73,7 @@ Sản phẩm có giao diện thì thêm `--ui`:
 python3 devsetup/install.py /đường/dẫn/project --ui web
 ```
 
-1. Xem lại các dòng `Đổi` mà installer in ra.
+1. Xem lại các dòng `Đổi`, `CẢNH BÁO` mà installer in ra.
 2. Commit thư mục `.claude/` của project.
 3. Mở phiên Claude Code tại project, đồng ý tin cậy thư mục, cài plugin khi được hỏi.
 
