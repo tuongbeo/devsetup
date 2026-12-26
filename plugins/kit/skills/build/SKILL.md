@@ -33,7 +33,7 @@ Chỉ khi: tốn tiền, thiếu tài khoản hoặc key mà dữ liệu giả k
 `docs/decisions.md`.
 
 Không chờ PO trả lời để làm tiếp: đánh mục là `[!]` kèm lý do, ghi câu hỏi vào `docs/decisions.md`, làm mục
-không phụ thuộc nó. Câu nào lẽ ra hỏi được lúc khởi tạo thì ghi rõ "nên hỏi từ đầu".
+không phụ thuộc nó. Trạng thái `[!]` cũng được commit và push. Câu nào lẽ ra hỏi được lúc khởi tạo thì ghi rõ "nên hỏi từ đầu".
 
 ## Được tự làm
 - Gọi skill test-driven-development, systematic-debugging, verification-before-completion, các skill review
