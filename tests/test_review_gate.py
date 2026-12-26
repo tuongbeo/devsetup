@@ -81,7 +81,10 @@ REVIEWED_DENY = ["git push origin other", "git push --all", "gh pr create --head
                  "git push {--force,origin} main", "git push $F",
                  'gh pr create --body "$(git commit -m x)"',
                  "git --git-dir=/x/.git push", "git --work-tree=/x push",
-                 "git push -qo -n origin other", "git push -uo -n origin other"]
+                 "git push -qo -n origin other", "git push -uo -n origin other",
+                 "git push --push-option -n origin other", "git push -qo val origin other",
+                 "cat <<<x\ngit push --force\nx",
+                 "echo $'it\\'s'; git \\\n  push origin other"]
 
 fails = []
 
@@ -96,11 +99,16 @@ expect(UNREVIEWED, True)
 expect(HARMLESS, False)
 os.chdir(repo)
 gate.mark()
+# thân PR trong heredoc tên có "-" không phải lệnh chạy
+REVIEWED_OK.append("gh pr create --body \"$(cat <<'END-MSG'\nfix `x`\nEND-MSG\n)\"")
 expect(REVIEWED_OK, False)
 expect(REVIEWED_DENY, True)
 expect([r'''gh pr create --body "fix \`foo\` costs \$(x)"''', "GIT_TERMINAL_PROMPT=0 git push origin main"], False)
 expect([r'''gh pr create --body "a \\$(git commit -m x)"''', "/bin/bash <<'EOF'\ngit push -f\nEOF",
         "sudo bash <<'EOF'\ngit push -f\nEOF", "GIT_CONFIG_GLOBAL=/x git push"], True)
+# giá trị của -o gộp không bị đọc nhầm thành tên remote
+if gate.pushed_refs("git", ["-qo", "val", "origin"]) != ["HEAD"]:
+    fails.append(("pushed_refs -qo val origin", "expected HEAD"))
 pathlib.Path(repo, "f").write_text("a")
 git("add", "f")
 try:

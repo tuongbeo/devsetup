@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 UPSTREAM = {
@@ -71,6 +72,8 @@ def vendor(claude_dir, script_dir, rules_dir):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # console Windows không phải UTF-8 làm print tiếng Việt lỗi
+        stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("project", type=pathlib.Path, nargs="?")
     g = ap.add_mutually_exclusive_group()
@@ -118,7 +121,7 @@ def main():
     enabled = settings.setdefault("enabledPlugins", {})
     for old, new in market.get("renames", {}).items():
         if f"{old}@{name}" in enabled:
-            enabled[f"{new}@{name}"] = enabled.pop(f"{old}@{name}")
+            enabled.setdefault(f"{new}@{name}", enabled.pop(f"{old}@{name}"))  # tên mới đã có thì giữ
             print(f"Đổi tên {old}@{name} -> {new}@{name}")
     before = dict(enabled)
     ui_on = platforms or settings.get("env", {}).get("DEVSETUP_UI")  # cập nhật không cần lặp --ui

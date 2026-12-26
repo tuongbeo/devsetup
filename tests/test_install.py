@@ -91,6 +91,35 @@ log.unlink()
 r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUDE_CODE_REMOTE": "true",
                                   "CLAUDE_PROJECT_DIR": str(old)})
 assert "install devsetup@devsetup" in log.read_text(), r.stdout
+# `marketplace add` đổi tên plugin cũ ngay trong settings.json: hook phải đọc lại danh sách sau đó
+(old / ".claude" / "settings.json").write_text(json.dumps({
+    "extraKnownMarketplaces": {"devsetup": {"source": {"source": "directory", "path": "/d"}}},
+    "enabledPlugins": {"kit@devsetup": True}}))
+(stub / "claude").write_text(f'''#!/bin/sh
+echo "$@" >> "{log}"
+case "$*" in
+  "plugin marketplace add"*) sed -i.bak s/kit@devsetup/devsetup@devsetup/ .claude/settings.json ;;
+esac
+case " $FAIL " in *" $2 "*|*" $2-$3 "*) exit 1 ;; esac
+''')
+
+
+def start_hook(fail=""):
+    log.unlink()
+    r = run("bash", str(copied), env={**env, "PATH": f"{stub}:{env['PATH']}", "CLAUDE_CODE_REMOTE": "true",
+                                      "CLAUDE_PROJECT_DIR": str(old), "FAIL": fail})
+    return json.loads(r.stdout)["systemMessage"], log.read_text()
+
+
+msg, calls = start_hook()
+assert "marketplace add /d" in calls and "install devsetup@devsetup" in calls, calls
+assert "kit@devsetup" not in calls and msg == "devsetup: đã cài đủ plugin", (calls, msg)
+# lỗi cài, lỗi làm mới marketplace và lỗi update đều phải hiện ra
+msg, _ = start_hook("install marketplace-update")
+assert "cài lỗi devsetup@devsetup" in msg and "Chưa cập nhật được devsetup." in msg, msg
+msg, _ = start_hook("update")
+assert "cài lỗi" not in msg and "Chưa cập nhật được devsetup@devsetup." in msg, msg
+assert "đã cài đủ" not in msg, msg
 # tên plugin cũ được Claude Code tự chuyển sang tên mới
 assert json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["renames"] == {
     "kit": "devsetup", "kit-ui": "devsetup-ui"}
@@ -107,6 +136,17 @@ keys = json.loads((renamed / ".claude" / "settings.json").read_text())["enabledP
 assert not [k for k in keys if k.startswith("kit")], keys
 assert keys["devsetup@devsetup"] is False and keys["devsetup-ui@devsetup"] is True, keys
 assert "Đổi tên kit@devsetup -> devsetup@devsetup" in r.stdout, r.stdout
+# có cả hai tên thì lựa chọn theo tên mới được giữ
+(renamed / ".claude" / "settings.json").write_text(json.dumps(
+    {"enabledPlugins": {"kit@devsetup": True, "devsetup@devsetup": False}}))
+assert run("python3", str(ROOT / "install.py"), str(renamed), "--repo", "o/r").returncode == 0
+keys = json.loads((renamed / ".claude" / "settings.json").read_text())["enabledPlugins"]
+assert keys["devsetup@devsetup"] is False and "kit@devsetup" not in keys, keys
+# console không phải UTF-8 không làm installer chết
+(renamed / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {"kit@devsetup": True}}))
+r = run("python3", str(ROOT / "install.py"), str(renamed), "--repo", "o/r",
+        env={**env, "PYTHONIOENCODING": "cp1252"}, encoding="utf-8")
+assert r.returncode == 0, r.stderr
 
 
 # profile: mặc định không có plugin ui, --ui thì cộng thêm

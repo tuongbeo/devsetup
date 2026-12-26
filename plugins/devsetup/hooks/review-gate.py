@@ -19,6 +19,7 @@ READONLY_GIT = {"status", "log", "diff"}
 PUSH_FLAGS = {"-u", "--set-upstream", "-v", "--verbose", "-q", "--quiet", "--porcelain", "--progress",
               "--no-progress", "--atomic", "--no-verify", "--dry-run", "-o", "--push-option"}
 ALONE = "Chạy lệnh push thành một lệnh riêng, dạng `git -C <đường dẫn thật> push ...`."
+TAKES_VALUE = r"-[uvqn]*o|--push-option"  # cờ push lấy tham số kế tiếp làm giá trị
 MAYBE_PUSH = re.compile(r"\bgit\b[^\n;&|]*\bpush\b|\bgh\b[^\n;&|]*\bpr\s+(create|new)\b")
 
 
@@ -61,7 +62,7 @@ def clean_heredocs(command):
                                  m.string[:m.start()])
         return m.group(0) if fed_to_shell else m.group(3)
 
-    return re.sub(r"<<-?[ \t]*(['\"]?)([\w.-]+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
+    return re.sub(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)([\w.-]+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2(?=\n|$)", heredoc, command, flags=re.S)
 
 
 def tokens(command):
@@ -127,7 +128,7 @@ def has_push(command):
 
 def has_substitution(command):
     """$(...) hoặc backtick bash sẽ chạy: bỏ qua phần trong nháy đơn và heredoc có nháy."""
-    heredoc = r"<<-?[ \t]*(['\"])([\w.-]+)\1[^\n]*\n(?:.*?\n)??[ \t]*\2"
+    heredoc = r"(?<!<)<<(?!<)-?[ \t]*(['\"])([\w.-]+)\1[^\n]*\n(?:.*?\n)??[ \t]*\2"
     command = re.sub(r"\$\(cat " + heredoc + r"\n[ \t]*\)", "", command, flags=re.S)  # thân PR/commit
     command = re.sub(heredoc + r"(?=\n|$)", "", command, flags=re.S)
     command = re.sub(r"""("(?:\\.|[^"\\])*")|'[^']*'|(?<![^\s;&|()])#[^\n]*""", lambda m: m.group(1) or "", command)
@@ -188,7 +189,7 @@ def unsafe_push(opts, args):
 def is_dry_run(args):
     """-n đứng sau -o (kể cả gộp như -qo) là giá trị của -o, không phải dry-run."""
     return any((a == "--dry-run" or re.fullmatch(r"-[uvqn]*n[uvqn]*", a))
-               and (not i or not re.fullmatch(r"-[uvqn]*o|--push-option", args[i - 1])) for i, a in enumerate(args))
+               and (not i or not re.fullmatch(TAKES_VALUE, args[i - 1])) for i, a in enumerate(args))
 
 
 def pushed_refs(prog, args):
@@ -204,7 +205,7 @@ def pushed_refs(prog, args):
     for a in args:
         if skip:
             skip = False
-        elif a in ("-o", "--push-option"):
+        elif re.fullmatch(TAKES_VALUE, a):
             skip = True
         elif not a.startswith("-"):
             words.append(a)
@@ -277,7 +278,7 @@ def decide(command, cwd):
     try:
         return check(command, cwd)
     except Exception as e:  # hook lỗi thì Claude Code vẫn chạy lệnh, nên phải tự chặn
-        if MAYBE_PUSH.search(command):
+        if MAYBE_PUSH.search(command.replace("\\\n", " ")):
             return f"Không kiểm tra được lệnh ({type(e).__name__}). {ALONE}"
     return None
 

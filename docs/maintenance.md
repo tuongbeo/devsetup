@@ -7,7 +7,7 @@ Về [README](../README.md).
 | Việc | Cách làm |
 |---|---|
 | Cập nhật plugin (Cách A, máy local) | `claude plugin marketplace update devsetup`, rồi `claude plugin update <tên>@devsetup` |
-| Cập nhật plugin (Cách A, cloud) | Hook `session-start.sh` tự cập nhật khi mở session. Nếu báo "Chưa làm mới được marketplace": chạy `claude plugin marketplace update devsetup` để xem lỗi |
+| Cập nhật plugin (Cách A, cloud) | Hook `session-start.sh` tự cập nhật khi mở session; bản mới áp dụng từ session sau (hoặc sau `/reload-plugins`). Nếu báo "Chưa cập nhật được": chạy `claude plugin marketplace update devsetup` để xem lỗi |
 | Đang dùng tên cũ `kit`, `kit-ui` | Chạy lại `install.py` như lúc cài, commit |
 | Lấy bản devsetup mới (Cách A, B) | `git pull` trong thư mục devsetup, chạy lại `install.py` như lúc cài, commit |
 | Lấy bản devsetup mới (Cách C) | Sửa nhẹ Setup script và lưu |
