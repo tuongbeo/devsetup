@@ -64,7 +64,10 @@ không có giao diện thì bỏ mục này.
 
 ### `docs/roadmap.md`
 Mỗi MVP là `## MVP n: <mục tiêu>`, mục xếp theo: nền tảng, tính năng chính, tính năng bổ sung, trải nghiệm,
-phát hành (chỉ chuẩn bị; deploy là việc riêng, cần PO đồng ý). MVP 1 là phần nhỏ nhất dùng được. Mỗi mục đủ rõ để làm mà không phải hỏi:
+phát hành (chỉ chuẩn bị; deploy là việc riêng, cần PO đồng ý). MVP 1 là phần nhỏ nhất dùng được. Mỗi mục đủ rõ để làm mà không phải hỏi.
+
+Ngay dưới mỗi heading MVP có một dòng `Nghiệm thu: chưa`. Sản phẩm có giao diện thì mục đầu tiên của MVP 1 là
+`M0 Khung giao diện` (người dùng xem và duyệt screenshot), các mục có màn hình phụ thuộc nó.
 
 ```markdown
 - [ ] M1-03 Chuyển tiền giữa hai tài khoản
@@ -86,9 +89,11 @@ Chép đủ các luật sau, thêm luật riêng của sản phẩm nếu PO nê
   được, hiện một lần, mở lại được, dùng chung một component.
 - Đạt WCAG 2.2 AA.
 - Input từ ngoài được kiểm tra; secret không nằm trong repo.
+- App iOS, Android: repo có project mở được (`.xcodeproj` cho iOS, Gradle project cho Android) và build ra bản
+  cài được.
 ```
 
-Sản phẩm không có giao diện thì bỏ các luật về màn hình.
+Sản phẩm không có giao diện thì bỏ các luật về màn hình; không phải app mobile thì bỏ luật iOS, Android.
 
 ### `docs/architecture.md`
 Stack và lý do, cấu trúc thư mục dự kiến, lệnh chạy và test, constraint, dịch vụ ngoài và tên biến chứa key

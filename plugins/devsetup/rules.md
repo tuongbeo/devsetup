@@ -9,10 +9,10 @@ Quy tắc này ưu tiên hơn yêu cầu "luôn phải gọi skill" của `super
 - ponytail và TDD của superpowers lệch nhau về test thì theo TDD.
 
 ## Khi tôi chạy `/devsetup:build`
-Chỉ khi chính tôi gõ lệnh đó, cho đến khi bàn giao MVP: các skill mà lệnh cho phép được tự gọi; được push
-nhánh của MVP đang làm (`mvp-<n>` hoặc nhánh mà lệnh chọn) sau khi review và tạo PR mà không hỏi. Cổng review và mục "An toàn" vẫn áp dụng, với một ngoại lệ: database do
-chính lần build này tạo, đã kiểm trỏ tới localhost hoặc một file, thì được migrate. Key hay token tôi dán vào
-chat không được ghi vào file; secret đặt ở environment.
+Chỉ khi chính tôi gõ lệnh đó, cho đến khi bàn giao: các skill mà lệnh cho phép được tự gọi; được push nhánh MVP sau khi review, tạo PR và merge vào `develop` khi CI xanh mà không hỏi. Cổng review, các điểm dừng duyệt trong lệnh và mục "An toàn" vẫn áp dụng, với một ngoại lệ: database do chính lần build này tạo, đã kiểm trỏ tới localhost hoặc một file, thì được migrate. Key hay token tôi dán vào chat không được ghi vào file; secret đặt ở environment.
+
+## Release
+Đưa sản phẩm tới người dùng chỉ qua `/devsetup:release` do tôi gõ: merge vào nhánh mặc định và deploy chỉ sau khi tôi đồng ý.
 
 ## Giao diện
 - Task làm giao diện mà context không có mục "Quy trình giao diện": dừng, đề nghị chạy `install.py <project> --ui web,ios,android` (chọn platform cần), rồi mở session mới.
