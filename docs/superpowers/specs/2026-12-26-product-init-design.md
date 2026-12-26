@@ -1,89 +1,129 @@
-# Thiết kế: khởi tạo hồ sơ sản phẩm khi cài devsetup
+# Thiết kế: khởi tạo hồ sơ sản phẩm và tự phát triển theo roadmap
 
 ## Mục đích
-PO mô tả sản phẩm muốn làm. Agent hỏi, sinh các file md, hoàn tất cài bộ skill của devsetup rồi dừng. Agent ở các session sau đối chiếu các file này khi thiết kế và code.
+PO mô tả sản phẩm và duyệt hồ sơ một lần. Sau đó agent tự phát triển từng MVP và bàn giao, hạn chế hỏi PO.
 
-Trọng tâm là sản phẩm: làm gì, cho ai, vì sao, đo thành công bằng gì. Kỹ thuật là phần phụ do agent đề xuất.
+Thước đo của devsetup: agent phải hỏi nhiều khi đang phát triển nghĩa là phần khởi tạo chưa tốt.
 
 ## Người dùng
-PO, không giả định biết kỹ thuật.
-
-- Câu hỏi dùng ngôn ngữ nghiệp vụ, không dùng thuật ngữ kỹ thuật chưa giải thích.
-- Stack và kiến trúc do agent đề xuất kèm lý do ngắn; PO chỉ xác nhận.
-- Việc PO phải tự làm (ví dụ merge PR) được hướng dẫn từng bước.
+PO, không giả định biết kỹ thuật. Câu hỏi dùng ngôn ngữ nghiệp vụ. Stack và kiến trúc do agent đề xuất. Việc PO phải tự làm (merge PR) được hướng dẫn từng bước.
 
 ## Không làm
-- Không dựng khung code ứng dụng.
-- Không cài công cụ ngoài bộ plugin devsetup đã có (test, lint, CI, MCP riêng của project).
-- Không chép rule chung của kit vào repo (trừ Cách B vốn đã chép bản gọn).
-- Cách C (setup script) không chạy prompt cài nên không có bước này.
+- Phiên cài không dựng code; code bắt đầu khi PO chạy `/kit:build`.
+- Không có Success Metrics và Riskiest Assumptions.
+- Chế độ tự phát triển chỉ có ở Cách A (cần plugin).
+- Không tự deploy, xoá dữ liệu hay merge PR.
 
 ## Phương án đã cân nhắc
 | Phương án | Được | Mất | Kết quả |
 |---|---|---|---|
-| A. Template trống do installer chép | Ít code | File dễ bị bỏ trống | Loại |
-| B. Agent phỏng vấn rồi sinh file | Nội dung thật, khớp repo | Thêm một skill phải bảo trì | Chọn |
-| C. GitHub Spec Kit | Quy trình đầy đủ | Trùng với superpowers | Loại |
-| D. Nhúng [Product-Manager-Skills](https://github.com/deanpeters/Product-Manager-Skills) | Nhiều skill PM có sẵn | License CC BY-NC-SA 4.0, ràng buộc dùng thương mại | Loại; chỉ mượn ý tưởng, không chép nội dung |
+| A. Một file roadmap chứa mọi mục | PO đọc được, đơn giản | Mô tả ngắn | Chọn làm khung |
+| B. Mỗi feature một spec | Chi tiết | Nhiều file | Chỉ cho mục lớn hoặc mơ hồ |
+| C. GitHub Issues hoặc Kaneo | Theo dõi trực quan | Phụ thuộc dịch vụ ngoài | Loại |
+| GitHub Spec Kit, Product-Manager-Skills | Có sẵn | Trùng superpowers; license CC BY-NC-SA 4.0 | Loại, không chép nội dung |
 
-## Luồng
-1. PO mô tả sản phẩm bằng lời. Agent đọc thêm repo nếu đã có code.
-2. Hỏi mức độ: prototype, nội bộ hay production. Mức độ quyết định độ sâu.
-3. Hỏi theo vòng, mỗi vòng tối đa 3 câu, single hoặc multiple choice, có "Other" và "Chưa biết, đề xuất giúp". Đáp án sinh từ mô tả của PO. Câu đã có câu trả lời thì bỏ. Dùng `AskUserQuestion`; agent không có tool này thì đánh số bằng text.
-4. Lưu câu trả lời sau mỗi vòng, để phiên bị gián đoạn hỏi tiếp được.
-5. Đề xuất stack và kiến trúc, PO xác nhận.
-6. Tóm tắt lại, PO sửa.
-7. Chạy installer (có `--ui` nếu sản phẩm có giao diện), sinh file.
-8. Commit, push, tạo draft PR, cài plugin (cloud: hook tự cài ở session mới). Dừng.
+Tham khảo: [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents).
 
-## Bộ câu hỏi
-Câu lõi (đề xuất, ghép từ Jobs-to-be-Done, Working Backwards, Shape Up, arc42). PO được bỏ qua câu chưa biết; câu đó ghi là `[Còn thiếu]`.
+## Bộ file
+| File | Nội dung | Ai cập nhật, khi nào |
+|---|---|---|
+| `PRODUCT.md` | Schema của `impeccable init`, thêm Goals, Non-goals, Value Proposition | Agent, khi PO đổi ý |
+| `docs/roadmap.md` | MVP 1, 2, ...; từng mục và trạng thái | Agent, sau mỗi mục |
+| `docs/checklist.md` | Luật để một mục được coi là xong | PO góp ý, agent thêm |
+| `docs/architecture.md` | Stack, cấu trúc, lệnh chạy và test, constraint | Agent, khi đổi kiến trúc |
+| `docs/decisions.md` | Quyết định tự chọn, câu đã phải hỏi, mục bị chặn | Agent, ngay khi phát sinh |
+| `.claude/rules/project.md` | Rule riêng của repo và mục lục | Hiếm khi |
+
+- `DESIGN.md` do agent tạo ở phần nền tảng của MVP 1.
+- File đã có thì không ghi đè, chỉ bổ sung sau khi hỏi.
+- Nội dung trong `PRODUCT.md` ghi nguồn: `[PO]`, `[Đề xuất]`, `[Giả định]` hoặc `[Còn thiếu]`.
+
+### `docs/roadmap.md`
+Mỗi MVP là một mục `## MVP n: <mục tiêu>`, xếp theo: nền tảng, tính năng chính, bổ sung, trải nghiệm, phát hành. MVP 1 là phần nhỏ nhất dùng được.
+
+```markdown
+- [ ] M1-03 Chuyển tiền giữa hai tài khoản
+  - Phụ thuộc: M1-01
+  - Tiêu chí: <điều người dùng làm được và kết quả nhìn thấy>
+  - Spec: <đường dẫn, nếu có>
+```
+
+Trạng thái: `[ ]` chưa làm, `[~]` đang làm, `[x]` xong, `[!]` bị chặn (kèm lý do). Agent chỉ đổi trạng thái và thêm đường dẫn spec; đổi tiêu chí hay phạm vi cần PO yêu cầu.
+
+### `docs/checklist.md` mặc định
+- Đạt mọi tiêu chí của mục, đã kiểm end-to-end như người dùng.
+- Logic mới có test; toàn bộ test qua.
+- Màn hình có trạng thái trống, đang tải, lỗi; trạng thái trống nói rõ bước tiếp theo.
+- Tính năng phức tạp có hướng dẫn lần đầu: bỏ qua được, hiện một lần, mở lại được, dùng chung một component. Phức tạp là nhiều bước, có thao tác không hiển nhiên hoặc khó hoàn tác.
+- Đạt WCAG 2.2 AA.
+- Input từ ngoài được kiểm tra; secret không nằm trong repo.
+
+## Khởi tạo (`/kit:product-init`)
+1. PO mô tả sản phẩm. Agent đọc repo nếu đã có code.
+2. Hỏi mức độ: prototype, nội bộ hay production.
+3. Hỏi theo vòng, mỗi vòng tối đa 3 câu, single hoặc multiple choice, có "Other" và "Chưa biết, đề xuất giúp". Dùng `AskUserQuestion`; không có thì đánh số bằng text. Lưu câu trả lời sau mỗi vòng.
+4. Hỏi trước những gì sẽ làm agent phải dừng về sau.
+5. Đề xuất stack và chia MVP, tóm tắt, PO sửa và duyệt.
+6. Sinh bộ file.
+
+### Câu hỏi
+Câu lõi (đề xuất, ghép từ Jobs-to-be-Done, Working Backwards, Shape Up, arc42):
 
 1. Ai dùng, trong tình huống nào?
 2. Hiện họ làm việc đó bằng cách nào, khó ở đâu?
 3. Vì sao họ chọn sản phẩm này thay vì cách hiện tại?
-4. Ra mắt xong, đo thành công bằng con số hoặc dấu hiệu nào?
-5. Điều gì nếu sai thì sản phẩm thất bại (giả định rủi ro nhất), kiểm chứng bằng cách nào?
-6. Bản đầu gồm gì, cái gì để sau, cái gì cố ý không làm?
-7. Người dùng dùng trên đâu (web, iOS, Android), có hệ thống sẵn có nào phải dùng chung không?
-8. Có dữ liệu nhạy cảm hoặc yêu cầu pháp lý nào không?
+4. Những tính năng nào thiếu thì sản phẩm vô dụng, cái gì để sau, cái gì không làm?
+5. Dùng trên web, iOS hay Android; có hệ thống sẵn có nào phải dùng chung không?
+6. Có dữ liệu nhạy cảm hoặc yêu cầu pháp lý nào không?
+
+Hỏi trước để không phải dừng:
+
+7. Đăng nhập bằng cách nào, có những vai trò nào?
+8. Có dịch vụ ngoài nào (thanh toán, email, SMS, bản đồ); đã có tài khoản và key chưa? Chưa có thì làm bằng dữ liệu giả được không?
+9. Ngân sách cho dịch vụ trả phí và nơi sẽ deploy?
+10. Đã có brand (logo, màu, giọng văn) và dữ liệu mẫu chưa?
 
 | Loại sản phẩm | Hỏi thêm |
 |---|---|
 | Website, landing page | Hành động chính của khách, nguồn nội dung, SEO |
-| Web app, admin | Vai trò và quyền của từng vai trò, flow chính, dữ liệu chính |
-| Mobile | Dùng khi mất mạng không, cần camera, vị trí, thông báo không |
-| API, backend | Hệ thống nào gọi, xác thực ra sao, lượng dùng dự kiến |
-| CLI, library | Ai gọi, có cần tương thích bản cũ không, phát hành ra sao |
-| AI agent, MCP | Agent làm việc gì, việc nào cần người duyệt, đánh giá kết quả ra sao |
+| Web app, admin | Quyền của từng vai trò, flow chính, dữ liệu chính |
+| Mobile | Dùng khi mất mạng, camera, vị trí, thông báo |
+| API, backend | Hệ thống nào gọi, xác thực, lượng dùng dự kiến |
+| CLI, library | Ai gọi, tương thích bản cũ, cách phát hành |
+| AI agent, MCP | Việc agent làm, việc cần người duyệt, cách đánh giá |
 
-Sản phẩm thuộc nhiều loại thì ghép module, ưu tiên loại chính. Lĩnh vực bị quản lý (ngân hàng, y tế): agent hỏi, không tự khẳng định quy định nào áp dụng.
+Key và secret không được dán vào chat hay ghi vào file; agent hướng dẫn PO đặt vào secret của environment.
 
-## File sinh ra
-| File | Nội dung | Cập nhật khi |
-|---|---|---|
-| `PRODUCT.md` | Schema của `impeccable init`, thêm Goals, Non-goals, Value Proposition, Success Metrics, Riskiest Assumptions, Roadmap (Now, Next, Later) | Đổi phạm vi hoặc mục tiêu |
-| `docs/architecture.md` | Stack, cấu trúc, lệnh build và test, constraint | Đổi stack hoặc kiến trúc |
-| `.claude/rules/project.md` | Rule riêng của repo và mục lục | PO hoặc dev sửa agent về một điểm lặp lại |
+## Tự phát triển (`/kit:build`)
+1. Đọc `PRODUCT.md`, roadmap, checklist, architecture, decisions và `git log`. Chạy app và test để chắc trạng thái hiện tại không hỏng.
+2. Lấy mục `[~]`, hoặc mục `[ ]` đầu tiên đã đủ phụ thuộc trong MVP hiện tại.
+3. Mục lớn hoặc mơ hồ (nhiều màn hình, có tiền, phân quyền, dữ liệu nhạy cảm, hoặc nhiều cách hiểu) thì tự viết spec trong `docs/superpowers/specs/`. Chỉ hỏi khi các cách hiểu cho ra sản phẩm khác nhau.
+4. Làm theo TDD, đối chiếu checklist, commit, đánh dấu `[x]`, review theo rule rồi push lên nhánh `mvp-<n>`.
+5. Lặp lại, không dừng giữa các giai đoạn.
+6. Hết mục làm được: review toàn MVP, tạo PR kèm screenshot, việc đã làm, mục bị chặn, quyết định tự chọn, cách dùng thử. Dừng chờ PO merge.
 
-- Không có `requirements.md`: yêu cầu của từng feature nằm ở spec trong `docs/superpowers/specs/`.
-- Không có `goal.md`: Goals nằm trong `PRODUCT.md`.
-- Dùng `PRODUCT.md` vì `impeccable` (bản đã ghim, `reference/init.md`) đọc và ghi file này.
-- Không tạo `DESIGN.md` ở bước này; quy trình giao diện tạo sau.
-- File đã có thì không ghi đè, chỉ bổ sung sau khi hỏi.
-- Mỗi mục ghi nguồn: `[PO]`, `[Đề xuất]`, `[Giả định]` hoặc `[Còn thiếu]`. Agent gặp `[Giả định]` hoặc `[Còn thiếu]` ảnh hưởng tới việc đang làm thì hỏi.
-- Câu hỏi kỹ thuật theo loại sản phẩm được rút gọn; phần còn lại agent đề xuất vào `docs/architecture.md`.
-- `project.md` yêu cầu: thay đổi chạm tới nội dung ba file thì đề xuất sửa trong cùng PR.
+**Chỉ hỏi khi:** tốn tiền, thiếu tài khoản hoặc key mà dữ liệu giả không thay được, pháp lý, deploy, xoá dữ liệu, đổi phạm vi. Việc khác tự quyết và ghi vào `decisions.md`. Mục bị chặn thì đánh `[!]` và làm mục khác.
+
+Câu nào đã phải hỏi mà lẽ ra hỏi được khi khởi tạo thì ghi rõ trong `decisions.md`, để bổ sung vào `questions.md`.
+
+### Ngoại lệ rule khi đang chạy `/kit:build`
+- Được tự gọi skill TDD, systematic-debugging, verification-before-completion, review và skill giao diện.
+- Không dùng brainstorming, writing-plans, finishing-a-development-branch: các skill này dừng chờ duyệt.
+- Được push lên `mvp-<n>` sau khi review và tạo PR khi bàn giao, không hỏi.
+- Không chờ duyệt screenshot khung giao diện; component tự viết thì ghi lý do vào `decisions.md`.
+- Giữ nguyên cổng review và lệnh cấm deploy, restart, migrate, xoá dữ liệu.
 
 ## Thay đổi trong devsetup
-- Thêm `plugins/kit/skills/product-init/SKILL.md` (quy trình) và `questions.md` (bộ câu hỏi).
-- Sửa prompt cài trong `docs/install.md`: nhận mô tả sản phẩm, đọc `SKILL.md` từ bản clone (phiên cài chưa nạp plugin), cho phép dừng để hỏi.
-- `plugins/kit/rules.md`: khi review, đối chiếu diff với spec của feature và `PRODUCT.md`.
-- Cập nhật `README.md` và `docs/usage.md`. Session sau gọi `/kit:product-init` để cập nhật hồ sơ.
+- Skill `product-init` (`SKILL.md`, `questions.md`) và skill `build`.
+- `plugins/kit/rules.md`, `plugins/kit-ui/rules-ui.md`: thêm ngoại lệ trên.
+- Prompt cài trong `docs/install.md`: nhận mô tả sản phẩm, đọc `product-init/SKILL.md` từ bản clone, cài plugin, rồi dừng.
+- `README.md`, `docs/usage.md`.
 
 ## Kiểm thử
-- `python3 tests/test_install.py` và `python3 tests/test_review_gate.py`.
-- Chạy prompt cài trên repo trống và repo đã có code: kiểm tra ba file, việc không ghi đè, và việc dừng sau khi cài.
+- `python3 tests/test_product_init.py`, `tests/test_install.py`, `tests/test_review_gate.py`.
+- Chạy thử khởi tạo trên repo trống và repo cũ; chạy thử `build` với roadmap nhỏ.
 
 ## Giới hạn
-Đối chiếu tài liệu là chỉ dẫn, không phải cổng chặn: agent vẫn có thể bỏ sót.
+- Một session khó làm hết MVP lớn; PO có thể phải gõ `/kit:build` lại. Tiến độ nằm trong roadmap và git.
+- Sai từ đầu có thể lan cả MVP, vì vậy MVP 1 phải nhỏ.
+- Checklist và ngoại lệ là chỉ dẫn, không phải cơ chế cưỡng chế.

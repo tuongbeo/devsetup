@@ -1,44 +1,40 @@
-# Khởi tạo hồ sơ sản phẩm: Implementation Plan
+# Hồ sơ sản phẩm và tự phát triển theo roadmap: Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** PO mô tả sản phẩm, agent hỏi, sinh ba file hồ sơ, cài plugin devsetup rồi dừng.
+**Goal:** PO duyệt hồ sơ một lần, agent tự phát triển từng MVP và bàn giao.
 
-**Architecture:** Quy trình là một skill markdown trong plugin `kit`; prompt cài đọc skill từ bản clone. `install.py` không đổi.
+**Architecture:** Hai skill markdown trong plugin `kit` (`product-init`, `build`) và phần ngoại lệ trong rules. `install.py` không đổi.
 
 **Tech Stack:** Markdown, Python 3 stdlib (test).
 
 **Spec:** `docs/superpowers/specs/2026-12-26-product-init-design.md`
 
 ## Global Constraints
-- Tài liệu và câu hỏi bằng tiếng Việt, giữ thuật ngữ; câu hỏi không dùng thuật ngữ kỹ thuật chưa giải thích.
-- File sinh ra đúng ba: `PRODUCT.md`, `docs/architecture.md`, `.claude/rules/project.md`. Không có `requirements.md`, `goal.md`, `DESIGN.md`.
-- Trọng tâm là sản phẩm (vấn đề, giá trị, metric, giả định, roadmap); kỹ thuật do agent đề xuất.
-- Mỗi mục trong hồ sơ ghi nguồn: `[PO]`, `[Đề xuất]`, `[Giả định]`, `[Còn thiếu]`.
-- Không chép nội dung từ Product-Manager-Skills (CC BY-NC-SA 4.0).
-- Mỗi vòng tối đa 3 câu; luôn có "Other" và "Chưa biết, đề xuất giúp".
-- File đã có thì không ghi đè, chỉ bổ sung sau khi hỏi.
-- Không dựng khung code, không cài công cụ ngoài plugin của devsetup.
-- Không thêm dependency.
+- Tiếng Việt, giữ thuật ngữ; câu hỏi cho PO không dùng thuật ngữ chưa giải thích.
+- File sinh ra: `PRODUCT.md`, `docs/roadmap.md`, `docs/checklist.md`, `docs/architecture.md`, `docs/decisions.md`, `.claude/rules/project.md`.
+- Không có Success Metrics, Riskiest Assumptions.
+- Trạng thái roadmap: `[ ]`, `[~]`, `[x]`, `[!]`.
+- Không tự deploy, restart, migrate, xoá dữ liệu, merge. Không sửa `review-gate.py`.
+- Không chép nội dung từ Product-Manager-Skills. Không thêm dependency.
 
 ## Review Focus
-- Repo đã có `PRODUCT.md` hoặc `project.md`: giữ nguyên nội dung cũ, hỏi trước khi bổ sung.
-- PO trả lời "Chưa biết" cho hầu hết câu: agent đề xuất và ghi rõ là đề xuất, không ghi như PO đã chọn.
-- PO không mô tả sản phẩm trong prompt: agent hỏi mô tả trước, không tự bịa.
-- Phiên bị ngắt giữa chừng: đọc câu trả lời đã lưu, không hỏi lại.
-- Sản phẩm không có giao diện (API, CLI): không truyền `--ui`.
+- Repo đã có file hồ sơ: giữ nội dung cũ, hỏi trước khi bổ sung.
+- PO dán key vào chat: không ghi vào file, hướng dẫn đặt vào secret.
+- Session mới giữa MVP: tiếp mục `[~]`, không làm lại mục `[x]`.
+- Mọi mục còn lại đều `[!]`: bàn giao phần đã xong, nêu lý do chặn, không lặp vô hạn.
+- `/kit:build` khi chưa có `docs/roadmap.md`: dừng, đề nghị chạy `/kit:product-init`.
 
 ---
 
 ### Task 1: Skill `product-init`
 
 **Files:**
-- Create: `plugins/kit/skills/product-init/SKILL.md`, `plugins/kit/skills/product-init/questions.md`
-- Modify: `plugins/kit/.claude-plugin/plugin.json` (`version` thành `1.4.0`), `.github/workflows/test.yml`
-- Test: `tests/test_product_init.py`
+- Create: `plugins/kit/skills/product-init/SKILL.md`, `plugins/kit/skills/product-init/questions.md`, `tests/test_product_init.py`
+- Modify: `plugins/kit/.claude-plugin/plugin.json` (`1.4.0`), `.github/workflows/test.yml`
 
 **Interfaces:**
-- Produces: đường dẫn `plugins/kit/skills/product-init/SKILL.md`; lệnh `/kit:product-init`; file câu trả lời tạm `.claude/product-init-answers.md`.
+- Produces: sáu file trong Global Constraints, đúng định dạng spec; file tạm `.claude/product-init-answers.md`.
 
 - [ ] **Step 1: Viết test fail**
 
@@ -48,90 +44,102 @@
 import pathlib
 
 KIT = pathlib.Path(__file__).resolve().parents[1]
-skill_dir = KIT / "plugins" / "kit" / "skills" / "product-init"
-skill = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-questions = (skill_dir / "questions.md").read_text(encoding="utf-8")
 
+
+def read(path):
+    return (KIT / path).read_text(encoding="utf-8")
+
+
+skill = read("plugins/kit/skills/product-init/SKILL.md")
+questions = read("plugins/kit/skills/product-init/questions.md")
 assert skill.startswith("---\nname: product-init\n")
 assert "disable-model-invocation: true" in skill.split("---")[1]
-for text in ("PRODUCT.md", "docs/architecture.md", ".claude/rules/project.md",
-             ".claude/product-init-answers.md", "questions.md", "AskUserQuestion",
-             "<!-- impeccable:product-schema 1 -->", "--ui",
-             "[PO]", "[Đề xuất]", "[Giả định]", "[Còn thiếu]",
-             "Value Proposition", "Success Metrics", "Riskiest Assumptions", "Roadmap"):
+for text in ("PRODUCT.md", "docs/roadmap.md", "docs/checklist.md", "docs/architecture.md",
+             "docs/decisions.md", ".claude/rules/project.md", ".claude/product-init-answers.md",
+             "questions.md", "AskUserQuestion", "<!-- impeccable:product-schema 1 -->",
+             "[PO]", "[Đề xuất]", "[Giả định]", "[Còn thiếu]", "[ ]", "[~]", "[x]", "[!]", "secret"):
     assert text in skill, text
+assert "Success Metrics" not in skill
 for text in ("Chưa biết, đề xuất giúp", "Website, landing page", "Web app, admin", "Mobile",
-             "API, backend", "CLI, library", "AI agent, MCP"):
+             "API, backend", "CLI, library", "AI agent, MCP", "key"):
     assert text in questions, text
 ```
 
-- [ ] **Step 2:** `python3 tests/test_product_init.py` → FAIL `FileNotFoundError`.
-
-- [ ] **Step 3: Viết `SKILL.md`.** Frontmatter: `name`, `description`, `disable-model-invocation: true`. Nội dung theo mục "Người dùng", "Luồng" (bước 1-6), "File sinh ra" của spec, cộng:
-  - Heading của `PRODUCT.md`: `Platform`, `Stack`, `Users`, `Product Purpose`, `Positioning`, `Operating Context`, `Capabilities and Constraints`, `Brand Commitments`, `Evidence on Hand`, `Product Principles`, `Accessibility & Inclusion` (schema của `impeccable`), thêm `Goals`, `Non-goals`, `Value Proposition`, `Success Metrics`, `Riskiest Assumptions`, `Roadmap` (`Now`, `Next`, `Later`). Kèm dòng marker trong test.
-  - `Platform` chỉ nhận `web`, `ios`, `android`, `adaptive`; sản phẩm không có giao diện thì bỏ mục này.
-  - Lưu câu trả lời vào `.claude/product-init-answers.md` sau mỗi vòng; có sẵn thì đọc trước; xoá sau khi sinh xong ba file; không commit file này.
-  - Kết thúc skill bằng việc cho PO xem ba file. Cài đặt, commit, push do prompt cài lo.
-
-- [ ] **Step 4: Viết `questions.md`** từ mục "Bộ câu hỏi" của spec: câu mức độ (prototype, nội bộ, production), 8 câu lõi, bảng module.
-
-- [ ] **Step 5:** Bump version; thêm `- run: python3 tests/test_product_init.py` vào workflow. Chạy test → PASS (không output).
-
+- [ ] **Step 2:** Chạy → FAIL `FileNotFoundError`.
+- [ ] **Step 3:** Viết `SKILL.md` (frontmatter `name`, `description`, `disable-model-invocation: true`) theo các mục "Người dùng", "Bộ file", "Khởi tạo" của spec; checklist mặc định chép nguyên. Heading `PRODUCT.md`: schema `impeccable` (`Platform`, `Stack`, `Users`, `Product Purpose`, `Positioning`, `Operating Context`, `Capabilities and Constraints`, `Brand Commitments`, `Evidence on Hand`, `Product Principles`, `Accessibility & Inclusion`) thêm `Goals`, `Non-goals`, `Value Proposition`; `Platform` chỉ nhận `web`, `ios`, `android`, `adaptive`, không có giao diện thì bỏ. `project.md` chứa mục lục và câu: thay đổi chạm tới hồ sơ thì sửa hồ sơ trong cùng PR. File tạm được xoá sau khi sinh xong, không commit.
+- [ ] **Step 4:** Viết `questions.md` từ mục "Câu hỏi" của spec.
+- [ ] **Step 5:** Bump version, thêm test vào workflow. Test → PASS.
 - [ ] **Step 6:** Commit `feat: thêm skill product-init`.
 
-### Task 2: Prompt cài và tài liệu
+### Task 2: Skill `build`
 
 **Files:**
-- Modify: `docs/install.md` (mục "Nhờ AI agent cài"), `README.md`, `docs/usage.md`
+- Create: `plugins/kit/skills/build/SKILL.md`
 - Test: `tests/test_product_init.py`
 
 **Interfaces:**
-- Consumes: đường dẫn `SKILL.md` của Task 1.
+- Consumes: sáu file của Task 1.
+- Produces: lệnh `/kit:build`; tên chế độ "đang chạy `/kit:build`".
 
-- [ ] **Step 1: Thêm vào test**
-
-```python
-install = (KIT / "docs" / "install.md").read_text(encoding="utf-8")
-assert "$d/devsetup/plugins/kit/skills/product-init/SKILL.md" in install
-assert "Sản phẩm tôi muốn làm:" in install
-assert "/kit:product-init" in (KIT / "docs" / "usage.md").read_text(encoding="utf-8")
-```
-
-- [ ] **Step 2:** Chạy test → FAIL `AssertionError`.
-
-- [ ] **Step 3: Sửa prompt.**
-  - Đầu prompt thêm dòng `Sản phẩm tôi muốn làm: <mô tả>` (để trống thì agent hỏi). Câu mở đầu cho phép dừng để hỏi.
-  - Bước 1: bỏ câu hỏi về giao diện.
-  - Sau bước tạo nhánh: clone vào thư mục tạm, đọc và làm theo `$d/devsetup/plugins/kit/skills/product-init/SKILL.md`.
-  - Bước installer: thêm `--ui` theo platform PO đã chọn.
-  - Bước commit: thêm đúng ba file hồ sơ. Vẫn chỉ tạo draft PR, không merge.
-  - Bước cuối: hướng dẫn PO từng bước để merge PR và mở session mới, rồi dừng.
-
-- [ ] **Step 4:** Cập nhật `README.md` (mục "Cài nhanh" và bảng tài liệu nếu cần) và `docs/usage.md` (dùng `/kit:product-init` để cập nhật hồ sơ, chỉ Cách A).
-
-- [ ] **Step 5:** Chạy 3 file test → PASS.
-
-- [ ] **Step 6:** Commit `docs: prompt cài hỏi PO và sinh hồ sơ sản phẩm`.
-
-### Task 3: Rule đối chiếu khi review
-
-**Files:**
-- Modify: `plugins/kit/rules.md` (mục "Review trước khi push", bước 3)
-- Test: `tests/test_product_init.py`
-
-- [ ] **Step 1: Thêm vào test**
+- [ ] **Step 1: Thêm test**
 
 ```python
-assert "PRODUCT.md" in (KIT / "plugins" / "kit" / "rules.md").read_text(encoding="utf-8")
+build = read("plugins/kit/skills/build/SKILL.md")
+assert build.startswith("---\nname: build\n")
+assert "disable-model-invocation: true" in build.split("---")[1]
+for text in ("docs/roadmap.md", "docs/checklist.md", "docs/decisions.md", "git log", "mvp-",
+             "[~]", "[!]", "/kit:product-init", "brainstorming", "review-gate.py"):
+    assert text in build, text
 ```
 
 - [ ] **Step 2:** Chạy → FAIL.
-- [ ] **Step 3:** Thêm một câu: trước khi sửa lỗi, đối chiếu diff với spec của feature trong `docs/superpowers/specs/` và `PRODUCT.md` nếu có; lệch thì ghi vào báo cáo.
-- [ ] **Step 4:** Chạy 3 file test → PASS.
-- [ ] **Step 5:** Commit `feat: review đối chiếu diff với hồ sơ sản phẩm`.
+- [ ] **Step 3:** Viết skill theo mục "Tự phát triển" và "Ngoại lệ rule" của spec, gồm hai trường hợp trong Review Focus (chưa có roadmap; mọi mục bị chặn).
+- [ ] **Step 4:** Test → PASS.
+- [ ] **Step 5:** Commit `feat: thêm skill build`.
 
-### Task 4: Chạy thử
+### Task 3: Ngoại lệ trong rules
 
-- [ ] **Step 1:** Trong scratchpad, tạo một repo trống và một repo đã có `PRODUCT.md`. Cho subagent làm theo `SKILL.md`, đóng vai PO với mô tả "ứng dụng ngân hàng" và trả lời bằng text.
-- [ ] **Step 2:** Kiểm tra: đúng ba file; nội dung cũ còn nguyên; mỗi mục có nhãn nguồn, câu bỏ qua ghi `[Còn thiếu]`; không có file code.
-- [ ] **Step 3:** Sửa `SKILL.md` nếu lệch, commit. Ghi rõ phần chưa thử được: `AskUserQuestion` và prompt cài đầu-cuối trên session cloud thật.
+**Files:**
+- Modify: `plugins/kit/rules.md`, `plugins/kit-ui/rules-ui.md`, `plugins/kit-ui/.claude-plugin/plugin.json` (tăng minor)
+- Test: `tests/test_product_init.py`
+
+- [ ] **Step 1: Thêm test**
+
+```python
+rules = read("plugins/kit/rules.md")
+assert "/kit:build" in rules and "docs/checklist.md" in rules
+assert "/kit:build" in read("plugins/kit-ui/rules-ui.md")
+```
+
+- [ ] **Step 2:** Chạy → FAIL.
+- [ ] **Step 3:** `rules.md`: thêm mục ngoại lệ đúng như spec, chỉ áp dụng khi người dùng tự gõ `/kit:build`; bước 3 của review đối chiếu diff với tiêu chí roadmap và `docs/checklist.md` nếu có. `rules-ui.md`: thêm một câu cho phép bỏ qua hai điểm chờ duyệt (screenshot, component tự viết) trong chế độ này.
+- [ ] **Step 4:** Cả ba file test → PASS.
+- [ ] **Step 5:** Commit `feat: cho phép agent tự chủ khi chạy /kit:build`.
+
+### Task 4: Prompt cài và tài liệu
+
+**Files:**
+- Modify: `docs/install.md`, `README.md`, `docs/usage.md`
+- Test: `tests/test_product_init.py`
+
+- [ ] **Step 1: Thêm test**
+
+```python
+install = read("docs/install.md")
+assert "$d/devsetup/plugins/kit/skills/product-init/SKILL.md" in install
+assert "Sản phẩm tôi muốn làm:" in install
+usage = read("docs/usage.md")
+assert "/kit:product-init" in usage and "/kit:build" in usage
+```
+
+- [ ] **Step 2:** Chạy → FAIL.
+- [ ] **Step 3:** Prompt: thêm dòng `Sản phẩm tôi muốn làm: <mô tả>` (trống thì agent hỏi) và cho phép dừng để hỏi; bỏ câu hỏi giao diện ở bước 1; sau bước tạo nhánh thì clone và làm theo `SKILL.md`; installer thêm `--ui` theo platform đã chọn; commit thêm đúng sáu file; bước cuối hướng dẫn PO merge, mở session mới, gõ `/kit:build`, rồi dừng.
+- [ ] **Step 4:** `README.md` và `docs/usage.md`: hai lệnh, chỉ Cách A, vòng bàn giao theo MVP.
+- [ ] **Step 5:** Cả ba file test → PASS.
+- [ ] **Step 6:** Commit `docs: prompt cài hỏi PO và hướng dẫn /kit:build`.
+
+### Task 5: Chạy thử
+
+- [ ] **Step 1:** Trong scratchpad, repo trống và repo đã có `PRODUCT.md`: subagent làm theo `product-init`, đóng vai PO với "ứng dụng quản lý chi tiêu". Kiểm sáu file, nội dung cũ còn nguyên.
+- [ ] **Step 2:** Với roadmap hai mục nhỏ (một mục cần key không có), subagent làm theo `build` trên remote giả (bare repo). Kiểm: mục một `[x]` và đã push, mục hai `[!]`, `decisions.md` có ghi, không hỏi thêm câu nào.
+- [ ] **Step 3:** Sửa skill nếu lệch, commit. Ghi rõ chưa thử được: `AskUserQuestion`, tạo PR thật, prompt cài đầu-cuối trên cloud.
