@@ -25,6 +25,42 @@ Chỉ chọn **một** cách cho mỗi repo. Dùng chồng Cách C với A hoặ
 
 ## Cài đặt
 
+### Theo loại repo
+
+Các bước dưới đây dùng Cách A, chạy được từ cloud session (kể cả app Claude trên điện thoại).
+
+#### Repo mới
+
+1. Tạo repo trên GitHub, chọn **Add a README** để có sẵn nhánh mặc định.
+2. Cài bằng một trong hai cách:
+   - Mở session tại repo đó và dán [prompt cài](#nhờ-ai-agent-cài-cách-a-hoặc-b).
+   - Chép tay `.claude/settings.json` và `.claude/hooks/session-start.sh` từ repo này, giữ nguyên đường dẫn.
+     Hai file này giống hệt kết quả installer trên repo chưa có `.claude/`.
+3. Đưa thay đổi vào nhánh mặc định (merge PR).
+4. Mở session **mới** và [kiểm tra](#kiểm-tra-đã-cài-xong).
+
+#### Repo cũ
+
+Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt cài](#nhờ-ai-agent-cài-cách-a-hoặc-b) hoặc
+`install.py` để gộp.
+
+| Repo đang có | Cách làm |
+|---|---|
+| Chưa có `.claude/settings.json` | Như repo mới, từ bước 2 |
+| `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` trước khi merge |
+| Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
+| Bản tên `dev-kit` | Theo [mục riêng](#đang-dùng-bản-tên-dev-kit) |
+| `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |
+
+Nhánh tạo trước khi merge chưa có hai file này: merge nhánh mặc định vào trước khi làm tiếp.
+
+#### Điều kiện trên cloud
+
+- Session chỉ gắn **một** repo. Session nhiều repo hoặc thread trong Claude Project không chạy hook của repo
+  ([tài liệu](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions)).
+- Network access của environment không được là `None`.
+- Session đang chạy prompt cài chưa có plugin và cổng chặn.
+
 ### Cách A: đủ plugin cho một project
 
 ```bash
