@@ -46,7 +46,7 @@ Với Cách B, C: thêm plugin tại https://claude.ai/customize/plugins. Skill 
 | Đổi dependency | Thêm `supply-chain-risk-auditor` |
 
 *Nhạy cảm:* auth, session, secret, phân quyền, input từ ngoài, SQL, deploy, CI.
-Bản đầy đủ: [`plugins/kit/rules.md`](../plugins/kit/rules.md).
+Bản đầy đủ: [`plugins/devsetup/rules.md`](../plugins/devsetup/rules.md).
 
 Review xong, Claude đánh dấu `HEAD` bằng `review-gate.py mark` rồi mới push. Commit thêm thì phải đánh dấu lại.
 

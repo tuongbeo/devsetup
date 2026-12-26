@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 spec = importlib.util.spec_from_file_location(
-    "gate", pathlib.Path(__file__).resolve().parents[1] / "plugins/kit/hooks/review-gate.py")
+    "gate", pathlib.Path(__file__).resolve().parents[1] / "plugins/devsetup/hooks/review-gate.py")
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 

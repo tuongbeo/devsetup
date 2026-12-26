@@ -7,7 +7,7 @@ Về [README](../README.md).
 | Sản phẩm | Lệnh cài | Có thêm |
 |---|---|---|
 | Backend, service, MCP, không có giao diện | `install.py <project>` | |
-| Có giao diện | `install.py <project> --ui web,ios,android` (chỉ ghi platform cần) | `kit-ui`, impeccable, emil, information-architecture, ux-research-skills, ux-writing, ui-ux-pro-max, playwright |
+| Có giao diện | `install.py <project> --ui web,ios,android` (chỉ ghi platform cần) | `devsetup-ui`, impeccable, emil, information-architecture, ux-research-skills, ux-writing, ui-ux-pro-max, playwright |
 
 - `web` gồm website, landing page và admin.
 - Chạy lại với platform khác thì cộng thêm. Bỏ profile: tắt các plugin trên và xoá `DEVSETUP_UI` trong `.claude/settings.json`.
@@ -15,7 +15,7 @@ Về [README](../README.md).
 - `playwright` thuộc profile giao diện. Project cài từ trước vẫn giữ.
 
 Design system: shadcn/ui (web), SwiftUI theo Apple HIG (iOS), Jetpack Compose với Material 3 (Android).
-Quy tắc: [`plugins/kit-ui/`](../plugins/kit-ui). Rules iOS và Android chưa được kiểm chứng trên app thật.
+Quy tắc: [`plugins/devsetup-ui/`](../plugins/devsetup-ui). Rules iOS và Android chưa được kiểm chứng trên app thật.
 
 Cần thêm trong từng project web: shadcn/ui ([skill](https://ui.shadcn.com/docs/skills) và
 [MCP](https://ui.shadcn.com/docs/mcp)), axe, ESLint. iOS cần Mac có Xcode.
@@ -46,7 +46,6 @@ Không chép đè: `.claude/settings.json` có sẵn sẽ mất. Dùng [prompt c
 | Chưa có `.claude/settings.json` | Như [repo mới](../README.md#cài-nhanh), từ bước 2 |
 | `settings.json`, hook hoặc plugin riêng | Chạy installer, xem các dòng `Đổi`, `Bỏ`, `CẢNH BÁO` trước khi merge |
 | Bản chép thẳng (`.claude/rules/devsetup.md`) | Chạy installer với `--cloud` (Cách B) |
-| Bản tên `dev-kit` | Theo [mục riêng](maintenance.md#đang-dùng-bản-tên-dev-kit) |
 | `.gitignore` bỏ qua `.claude/` | Sửa để hai file trên được commit |
 
 Nhánh tạo trước khi merge chưa có hai file này: merge nhánh mặc định vào trước khi làm tiếp.
@@ -93,8 +92,8 @@ Lặp lại lệnh `install` cho các plugin còn lại đang bật trong `enabl
 Trên cloud (claude.ai/code), hook `.claude/hooks/session-start.sh` tự cài mọi plugin đang bật khi mở session.
 
 Installer giữ nguyên các mục khác trong `.claude/settings.json`. Nó đặt `false` cho bản cùng tên từ marketplace
-gốc để hook không chạy hai lần. Nếu bạn dùng fork hoặc bản local của kit, truyền `--repo owner/tên` hoặc
-`--path /đường/dẫn/kit`.
+gốc để hook không chạy hai lần. Nếu bạn dùng fork hoặc bản local của devsetup, truyền `--repo owner/tên` hoặc
+`--path /đường/dẫn/devsetup`.
 
 ## Cách B: bản gọn cho một repo
 
@@ -110,7 +109,7 @@ Commit thư mục `.claude/`. Installer chép `rules/devsetup.md`, `hooks/review
 Dán nội dung [`setup-cloud.sh`](../setup-cloud.sh) vào ô *Setup script* của cloud environment.
 Network access phải cho phép `raw.githubusercontent.com` (mức mặc định có sẵn).
 
-Cloud lưu lại máy đã setup. Muốn cài lại ngay (tải lỗi, kit mới) thì sửa script một chút và lưu.
+Cloud lưu lại máy đã setup. Muốn cài lại ngay (tải lỗi, devsetup mới) thì sửa script một chút và lưu.
 
 ## Nhờ AI agent cài (Cách A hoặc B)
 
@@ -122,12 +121,12 @@ Cài bộ plugin/skill chuẩn từ https://github.com/tuongbeo/devsetup vào re
 Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống thì agent hỏi>
 
 1. Kiểm tra: đang ở gốc git repo; có git, python3, node. Thiếu thì báo và dừng.
-2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn (installer tự đổi mục "dev-kit" cũ sang "devsetup").
+2. Nếu đã có .claude/settings.json hoặc .claude/hooks/, đọc trước và ghi lại hiện trạng. Không xoá mục, hook hay plugin có sẵn.
 3. Tạo nhánh riêng từ nhánh mặc định: chore/claude-devsetup.
 4. Clone vào thư mục tạm NGOÀI repo:
    d=$(mktemp -d)
    git clone --depth 1 https://github.com/tuongbeo/devsetup "$d/devsetup"
-   Đọc $d/devsetup/plugins/kit/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
+   Đọc $d/devsetup/plugins/devsetup/skills/product-init/SKILL.md và làm theo đúng file đó (phiên này chưa nạp plugin nên không gọi bằng lệnh).
    Sau khi tôi duyệt hồ sơ, chạy installer, thêm --ui <platform> nếu sản phẩm có giao diện (web, ios, android):
    python3 "$d/devsetup/install.py" "$PWD"
    Installer báo "bản chép thẳng" thì chạy lại với --cloud và bỏ --ui (bản chép thẳng không có profile giao diện). Liệt kê lại cho tôi mọi dòng "Đổi", "Bỏ", "CẢNH BÁO".
@@ -136,7 +135,6 @@ Sản phẩm tôi muốn làm: <mô tả bằng lời của bạn; để trống
    - .claude/hooks/session-start.sh tồn tại và qua được `bash -n`.
    - `git check-ignore .claude/settings.json .claude/hooks/session-start.sh .claude/rules/project.md` không in gì. Nếu có in, sửa .gitignore vừa đủ để các file đó được commit.
 6. Nếu KHÔNG phải cloud session (CLAUDE_CODE_REMOTE khác "true"), cài plugin ngay:
-   claude plugin marketplace list   # còn "dev-kit" thì KHÔNG tự gỡ: dừng và báo tôi
    claude plugin marketplace add tuongbeo/devsetup
    claude plugin marketplace list   # không thấy devsetup thì dừng và báo
    python3 -c 'import json;[print(p) for p,on in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if on]' | while read -r p; do claude plugin install "$p" --scope project </dev/null || echo "LỖI: $p"; done

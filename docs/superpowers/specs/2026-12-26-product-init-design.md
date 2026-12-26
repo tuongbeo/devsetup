@@ -113,12 +113,9 @@ Câu nào đã phải hỏi mà lẽ ra hỏi được khi khởi tạo thì ghi
 - Không chờ duyệt screenshot khung giao diện; component tự viết thì ghi lý do vào `decisions.md`.
 - Giữ nguyên cổng review và lệnh cấm deploy, restart, migrate, xoá dữ liệu.
 
-## Đổi tên plugin `kit` thành `devsetup`
-- Lệnh skill lấy tên trong `plugin.json`, nên đổi thành `devsetup`; thư mục `plugins/kit` giữ nguyên. `kit-ui` giữ tên vì không có lệnh cho PO.
-- `marketplace.json` có entry `devsetup` và một entry alias `kit` cùng source. Repo đã cài còn ghi `kit@devsetup` vẫn cài được, nên không mất cổng chặn push.
-- Không dùng map `renames`: thử trên CLI 2.1.358, `claude plugin install` tên cũ vẫn lỗi `not found`, mà hook cloud cài bằng lệnh này. Cùng phép thử, entry alias cài được và skill mang prefix `devsetup:`.
-- `install.py` đổi `kit@devsetup` và `kit@dev-kit` thành `devsetup@devsetup`, giữ lựa chọn bật/tắt, và không bật alias.
-- Gỡ alias khi mọi repo đã chạy lại `install.py`.
+## Đổi tên sang `devsetup`
+Plugin `kit` thành `devsetup`, `kit-ui` thành `devsetup-ui`, thư mục đổi theo. Chưa có ai dùng nên không giữ
+lớp tương thích: không alias `kit`, không chuyển từ `dev-kit`. Plan đi kèm ghi theo cách làm trước đó.
 
 ## Thay đổi trong devsetup
 - Skill `product-init` (`SKILL.md`, `questions.md`) và skill `build`.

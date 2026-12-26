@@ -32,7 +32,7 @@ Người dùng gõ lệnh này nghĩa là đã cho phép các việc ở mục "
 2. Mục lớn hoặc mơ hồ (nhiều màn hình, có tiền, phân quyền, dữ liệu nhạy cảm, hoặc nhiều cách hiểu) thì tự
    viết spec ngắn trong `docs/superpowers/specs/` và thêm đường dẫn vào mục. Không chờ duyệt.
 3. Làm theo TDD. Đối chiếu tiêu chí của mục và `docs/checklist.md`; kiểm end-to-end như người dùng.
-4. Đánh dấu `[x]`, commit, review theo quy tắc của kit (đánh dấu bằng `review-gate.py mark`), push nhánh
+4. Đánh dấu `[x]`, commit, review theo quy tắc của devsetup (đánh dấu bằng `review-gate.py mark`), push nhánh
    `mvp-<n>`. Review ra lỗi thì sửa xong mới sang mục khác.
 5. Lặp lại, không dừng giữa các giai đoạn để hỏi "có làm tiếp không".
 

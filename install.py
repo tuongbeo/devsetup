@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Thêm devsetup vào một project: ghi .claude/settings.json, giữ nguyên các mục khác.
 
-Dùng: python3 install.py <thư-mục-project> [--repo owner/tên | --path /đường/dẫn/kit]
+Dùng: python3 install.py <thư-mục-project> [--repo owner/tên | --path /đường/dẫn/devsetup]
       python3 install.py <thư-mục-project> --ui web,ios,android   (thêm bộ thiết kế giao diện)
       python3 install.py <thư-mục-project> --cloud   (chép thẳng vào project, chạy được trên cloud)
       python3 install.py --user                      (cài vào ~/.claude, dùng cho setup script)
@@ -12,7 +12,7 @@ import pathlib
 import re
 import subprocess
 
-KIT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent
 UPSTREAM = {
     "superpowers": ["superpowers-marketplace", "claude-plugins-official"],
     "ponytail": ["ponytail"],
@@ -24,12 +24,10 @@ UPSTREAM = {
 }
 UI_PLATFORMS = ("web", "ios", "android")
 HOOK = ".claude/hooks/session-start.sh"
-OLD_NAME = "dev-kit"
-RENAMED = {"kit": "devsetup"}  # plugin đã đổi tên
 
 
 def origin_repo():
-    r = subprocess.run(["git", "-C", str(KIT), "remote", "get-url", "origin"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"], capture_output=True, text=True)
     m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$", r.stdout.strip())
     return m.group(1) if m else None
 
@@ -40,7 +38,7 @@ def vendor(claude_dir, script_dir, rules_dir):
     script_dir là đường dẫn tới claude_dir như hook thấy, rules_dir là như tool Bash thấy
     (CLAUDE_PROJECT_DIR chỉ có trong hook).
     """
-    plugin = KIT / "plugins" / "kit"
+    plugin = ROOT / "plugins" / "devsetup"
     gate = f"{script_dir}/hooks/review-gate.py"
     rules = (plugin / "rules.md").read_text().replace("__GATE__", f"{rules_dir}/hooks/review-gate.py")
     # bản chép thẳng không cài được profile giao diện nên bỏ mục này
@@ -64,10 +62,6 @@ def vendor(claude_dir, script_dir, rules_dir):
     for target, text in written:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
-    old = claude_dir / "rules" / f"{OLD_NAME}.md"
-    if old.exists():  # không thì rules nạp hai lần
-        old.unlink()
-        print(f"Đã xoá {old} (thay bằng devsetup.md)")
     print(f"Đã ghi vào {claude_dir}")
     ignored = subprocess.run(["git", "-C", str(claude_dir), "check-ignore", *[str(t) for t, _ in written]],
                              capture_output=True, text=True).stdout.strip()
@@ -102,44 +96,28 @@ def main():
     if a.repo and not re.fullmatch(r"[\w.-]+/[\w.-]+", a.repo):
         ap.error(f"--repo phải có dạng owner/tên, nhận {a.repo!r}")
     if a.path and not (pathlib.Path(a.path) / ".claude-plugin" / "marketplace.json").is_file():
-        ap.error(f"{a.path} không phải thư mục kit")
+        ap.error(f"{a.path} không phải thư mục devsetup")
     repo = a.repo or (None if a.path else origin_repo())
     if repo:
         source = {"source": "github", "repo": repo}
     elif a.path:
         source = {"source": "directory", "path": str(pathlib.Path(a.path).resolve())}
     else:
-        ap.error("kit chưa có remote GitHub, truyền --repo hoặc --path")
+        ap.error("devsetup chưa có remote GitHub, truyền --repo hoặc --path")
 
-    if any((a.project / ".claude" / "rules" / f"{n}.md").exists() for n in (OLD_NAME, "devsetup")):
+    if (a.project / ".claude" / "rules" / "devsetup.md").exists():
         ap.error("project đang dùng bản chép thẳng, chạy lại với --cloud")
     target = a.project / ".claude" / "settings.json"
     settings = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
-    market = json.loads((KIT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     name = market["name"]
 
     markets = settings.setdefault("extraKnownMarketplaces", {})
-    markets.pop(OLD_NAME, None)
     markets[name] = {"source": source}
     enabled = settings.setdefault("enabledPlugins", {})
-    outdated = {f"{p}@{name}" for p in RENAMED}
-    for key in [k for k in enabled if k.endswith(f"@{OLD_NAME}") or k in outdated]:
-        plugin, on = key.split("@")[0], enabled.pop(key)
-        plugin = RENAMED.get(plugin, plugin)
-        if plugin not in {p["name"] for p in market["plugins"]}:
-            print(f"Bỏ {key}: kit không còn plugin này")
-            continue
-        new = f"{plugin}@{name}"
-        enabled[new] = on and enabled.get(new, True)  # đã tắt ở một trong hai thì giữ tắt
-        print(f"Đổi tên {key} -> {new}: {enabled[new]}")
-    for extra in (a.project / ".claude" / "settings.local.json", pathlib.Path.home() / ".claude" / "settings.json"):
-        if extra.exists() and f"@{OLD_NAME}" in extra.read_text(encoding="utf-8", errors="replace"):
-            print(f"CẢNH BÁO: {extra} còn mục @{OLD_NAME}, sửa tay")
     before = dict(enabled)
     ui_on = platforms or settings.get("env", {}).get("DEVSETUP_UI")  # cập nhật không cần lặp --ui
     for p in market["plugins"]:
-        if p.get("category") == "alias":  # tên cũ, chỉ để repo đã cài vẫn cài được
-            continue
         if p.get("category") == "ui" and not ui_on:
             continue
         key = f"{p['name']}@{name}"
@@ -147,7 +125,7 @@ def main():
             enabled[key] = True  # gõ --ui là muốn bật lại
         enabled.setdefault(key, True)
         # tắt bản cài từ marketplace gốc (nếu có) để hook không chạy hai lần
-        if isinstance(p["source"], dict):  # plugin của kit không có bản gốc
+        if isinstance(p["source"], dict):  # plugin của devsetup không có bản gốc
             url = p["source"]["url"]
             origins = set(UPSTREAM.get(p["name"], []))
             origins |= {m for m in ("claude-plugins-official", "trailofbits") if m in url}
@@ -179,7 +157,7 @@ def main():
     target.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     hook = a.project / HOOK
     hook.parent.mkdir(exist_ok=True)
-    hook.write_bytes((KIT / HOOK).read_bytes())
+    hook.write_bytes((ROOT / HOOK).read_bytes())
     hook.chmod(0o755)
     print(f"Đã ghi {target}. Xem lại rồi commit thư mục .claude/.")
 

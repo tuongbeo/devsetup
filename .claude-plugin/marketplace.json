@@ -6,14 +6,8 @@
   "plugins": [
     {
       "name": "devsetup",
-      "source": "./plugins/kit",
+      "source": "./plugins/devsetup",
       "description": "Quy tắc review và an toàn, cổng chặn push"
-    },
-    {
-      "name": "kit",
-      "source": "./plugins/kit",
-      "category": "alias",
-      "description": "Tên cũ của devsetup, chỉ cho repo đã cài. Đừng cài mới."
     },
     {
       "name": "superpowers",
@@ -131,8 +125,8 @@
       }
     },
     {
-      "name": "kit-ui",
-      "source": "./plugins/kit-ui",
+      "name": "devsetup-ui",
+      "source": "./plugins/devsetup-ui",
       "category": "ui",
       "description": "Quy tắc thiết kế giao diện"
     },
